@@ -1,0 +1,794 @@
+/* ============================================================
+   中继台建设与维护 /repeater-build（现代风 · STATION SECTION 台站剖面台）
+   ------------------------------------------------------------
+   来源：设计板 `docs/design/modern/s9/src/pages/pg_repeater_build.js` 与
+   `docs/design/modern/s9/style/page-specific.css` 的 `.s9-rpb-*` 段，
+   以及 `docs/design/modern/s9-repeater-build-page-redesign.md`。
+
+   版式：页头（眉标 `REFERENCE / REPEATER SITE` / 30px 标题 + 等宽后缀
+   `建设 / BUILD` + 派生计数 `5 个建设要素 · 4 条维护要点 · 3 条相关主题` /
+   副标题 / 范围说明 / 三步读法 / 300px 台站铭牌）→ 01 台站剖面与五要素
+   （320px 剖面 + B1–B5 五行）→ 02 维护四则（M1–M4 2 × 2）。
+   本文件只负责布局、字体与静态状态；页头网格、面板头 / 正文与脚注规则
+   共享 `09-page-head.css` / `12-instrument.css`。设计板专用的页尾位置 /
+   版式状态 / 数据契约 / 族级参考面板与页头签名徽标不进产品页。
+
+   断点归一化为 `(width < 1024px)` / `(width < 720px)` / `(width < 480px)`；标题沿用
+   共享仪器页 30 / 26 / 24px。剖面 360 × 300 原稿铺满剖面区（高 264 / 245 / 220），
+   由 `use_svg_size` + `fit_svg_geometry` 按盒子宽高比重绘 viewBox 与横向坐标，圆环半径、
+   字号与描边保持原单位。色相只走 token：`--rpb-tone` 染线与描边，`--rpb-ink` 染文字
+   （浅色下取各色 `-ink` 档）。含汉字的小字走 `--md-text-*`（zh 抬到 12px 起）；
+   纯编号 / 英文小标保持设计字号（9–10px）。
+   ============================================================ */
+
+@layer components {
+  .md-rpb-page {
+    --rpb-tone: var(--md-border-strong);
+    --rpb-ink: var(--md-fg-muted);
+  }
+
+  .md-rpb-page [data-tone='accent'] {
+    --rpb-tone: var(--md-accent);
+    --rpb-ink: var(--md-accent-ink);
+  }
+
+  .md-rpb-page [data-tone='blue'] {
+    --rpb-tone: var(--md-blue);
+    --rpb-ink: var(--md-blue-ink);
+  }
+
+  .md-rpb-page [data-tone='green'] {
+    --rpb-tone: var(--md-green);
+    --rpb-ink: var(--md-green-ink);
+  }
+
+  .md-rpb-page [data-tone='gold'] {
+    --rpb-tone: var(--md-gold);
+    --rpb-ink: var(--md-gold-ink);
+  }
+
+  .md-rpb-page [data-tone='violet'] {
+    --rpb-tone: var(--md-violet);
+    --rpb-ink: var(--md-violet-ink);
+  }
+
+  /* ---------- 页头 ---------- */
+  .md-rpb-title-en {
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+
+  .md-rpb-count {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0 var(--md-space-1-5);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rpb-count > span {
+    white-space: nowrap;
+  }
+
+  .md-rpb-count i {
+    font-style: normal;
+  }
+
+  .md-rpb-head-main {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 4;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  .md-rpb-scope {
+    max-width: 80ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.65;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rpb-page .md-readpath {
+    margin-top: 0;
+  }
+
+  .md-rpb-head-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--md-space-2);
+    min-width: 0;
+  }
+
+  @media (width >= 1024px) {
+    .md-rpb-head-side {
+      width: 300px;
+    }
+  }
+
+  /* ---------- 台站铭牌 ---------- */
+  .md-rpb-plate {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: var(--md-space-3-5);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-ctl);
+    background: linear-gradient(
+      135deg,
+      var(--md-surface-2),
+      var(--md-surface-3) 52%,
+      var(--md-surface-2)
+    );
+    box-shadow: inset 0 1px 0 var(--md-inset-hi);
+  }
+
+  .md-rpb-rivet {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--md-surface);
+    box-shadow: inset 0 0 0 1px var(--md-border-strong);
+  }
+
+  .md-rpb-rivet--tl {
+    top: 7px;
+    left: 7px;
+  }
+
+  .md-rpb-rivet--tr {
+    top: 7px;
+    right: 7px;
+  }
+
+  .md-rpb-rivet--bl {
+    bottom: 7px;
+    left: 7px;
+  }
+
+  .md-rpb-rivet--br {
+    right: 7px;
+    bottom: 7px;
+  }
+
+  .md-rpb-plate-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-3xs);
+    letter-spacing: .08em;
+  }
+
+  .md-rpb-plate-title {
+    margin: var(--md-space-2) 0 var(--md-space-3);
+    padding-bottom: var(--md-space-2);
+    border-bottom: 1px solid var(--md-border);
+  }
+
+  .md-rpb-plate-title b {
+    display: block;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .02em;
+  }
+
+  .md-rpb-plate-title i {
+    display: block;
+    margin-top: 2px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    font-style: normal;
+    letter-spacing: .14em;
+  }
+
+  .md-rpb-plate-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-2) var(--md-space-3);
+    padding: 0 0 var(--md-space-3);
+  }
+
+  .md-rpb-plate-spec b {
+    display: block;
+    color: var(--md-accent-ink);
+    font-family: var(--md-font-mono);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rpb-plate-spec:nth-child(2) b {
+    color: var(--md-violet-ink);
+  }
+
+  .md-rpb-plate-spec span,
+  .md-rpb-plate-spec i {
+    display: block;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.4;
+  }
+
+  .md-rpb-plate-spec span {
+    margin-top: 2px;
+  }
+
+  .md-rpb-plate-spec i {
+    font-style: normal;
+  }
+
+  .md-rpb-plate-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    padding-top: var(--md-space-2);
+    border-top: 1px solid var(--md-border);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+  }
+
+  .md-rpb-plate-foot b {
+    color: var(--md-fg);
+    font-family: var(--md-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rpb-plate-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 面板公共 ---------- */
+  .md-rpb-site,
+  .md-rpb-maint-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .md-rpb-intro {
+    max-width: 96ch;
+    margin: 0;
+    color: var(--md-fg-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  /* ---------- 01 台站剖面与五要素 ---------- */
+  .md-rpb-site-body {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--md-space-4);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-rpb-figure {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--md-space-3);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rpb-figure-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-2);
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: var(--md-text-xs);
+    letter-spacing: .06em;
+  }
+
+  /* 剖面区高度固定（与中文五行等高约 264px），SVG 100% 填充并按盒子宽高比重绘（viewBox 宽随盒子比例换算）；
+     长译文（en / es）把右侧五行撑高时剖面卡保持自己的高度，不跟着拉高、不把图形压窄。 */
+  .md-rpb-figure-body {
+    display: flex;
+    flex: none;
+    align-items: stretch;
+    height: 264px;
+    margin-top: var(--md-space-2);
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    background-image:
+      linear-gradient(var(--md-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--md-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .md-rpb-figure-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .md-rpb-svg-ground path {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.3;
+  }
+
+  .md-rpb-svg-ground path:first-child {
+    stroke: var(--md-fg-muted);
+  }
+
+  .md-rpb-svg-ground path:nth-child(2) {
+    stroke-opacity: .55;
+  }
+
+  .md-rpb-svg-hill {
+    fill: color-mix(in srgb, var(--md-accent) 7%, transparent);
+    stroke: var(--md-border-strong);
+  }
+
+  .md-rpb-svg-cover circle {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.2;
+    stroke-opacity: .2;
+  }
+
+  .md-rpb-svg-cover circle:nth-child(2) {
+    stroke-opacity: .32;
+  }
+
+  .md-rpb-svg-cover circle:nth-child(3) {
+    stroke-opacity: .45;
+  }
+
+  .md-rpb-svg-antenna path {
+    fill: none;
+    stroke: var(--md-green);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .md-rpb-svg-cab rect {
+    fill: var(--md-surface-2);
+    stroke: var(--md-border-strong);
+    stroke-width: 1.3;
+  }
+
+  .md-rpb-svg-cab rect:nth-child(2) {
+    fill: color-mix(in srgb, var(--md-blue) 9%, var(--md-surface));
+    stroke: var(--md-blue);
+  }
+
+  .md-rpb-svg-cab rect:nth-child(3) {
+    fill: color-mix(in srgb, var(--md-gold) 8%, var(--md-surface));
+    stroke: var(--md-gold);
+  }
+
+  .md-rpb-svg-cab path {
+    fill: none;
+    stroke: var(--md-border-strong);
+    stroke-width: 1.3;
+  }
+
+  .md-rpb-svg-freq rect {
+    fill: color-mix(in srgb, var(--md-violet) 7%, var(--md-surface));
+    stroke: var(--md-violet);
+    stroke-opacity: .65;
+    stroke-width: 1.3;
+  }
+
+  .md-rpb-svg-freq path {
+    fill: none;
+    stroke: var(--md-violet);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+
+  .md-rpb-svg-labels text {
+    stroke: none;
+  }
+
+  .md-rpb-fig-label {
+    fill: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .md-rpb-fig-mono {
+    fill: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+  }
+
+  /* 图例随卡片铺满：每行两端对齐（单行时五枚贴左右内沿），折行后各行仍撑满整宽。 */
+  .md-rpb-figure-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--md-space-1) var(--md-space-2);
+    padding: var(--md-space-2) 2px 0;
+  }
+
+  .md-rpb-legend {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: baseline;
+    gap: var(--md-space-1);
+    min-width: 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rpb-legend b {
+    color: var(--rpb-ink);
+    font-family: var(--md-font-mono);
+    font-size: 9px;
+  }
+
+  .md-rpb-figure-note {
+    margin: var(--md-space-2) 0 0;
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .md-rpb-rows {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+  }
+
+  .md-rpb-row {
+    display: grid;
+    grid-template-columns: 44px 112px minmax(0, 1fr) 172px;
+    gap: 0 var(--md-space-2);
+    align-items: start;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border-top: 1px solid var(--md-border);
+  }
+
+  .md-rpb-row:first-child {
+    border-top: 0;
+  }
+
+  .md-rpb-row-no {
+    display: flex;
+    align-self: stretch;
+    align-items: flex-start;
+    gap: var(--md-space-2);
+  }
+
+  .md-rpb-row-no b {
+    color: var(--rpb-ink);
+    font-family: var(--md-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-rpb-row-rule {
+    display: block;
+    width: 2px;
+    height: 28px;
+    background-color: var(--rpb-tone);
+    opacity: .55;
+  }
+
+  .md-rpb-row-name {
+    min-width: 0;
+  }
+
+  .md-rpb-row-term {
+    margin: 0;
+    color: var(--md-fg);
+    font-family: var(--md-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-rpb-row-name i {
+    display: block;
+    margin-top: 2px;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 12px;
+    font-style: normal;
+    letter-spacing: .04em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rpb-row-text {
+    min-width: 0;
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .md-rpb-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--md-space-1);
+  }
+
+  .md-rpb-key {
+    max-width: 100%;
+    padding: 2px var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    line-height: 1.5;
+  }
+
+  /* ---------- 02 维护四则 ---------- */
+  .md-rpb-maint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-3);
+  }
+
+  .md-rpb-maint {
+    min-width: 0;
+    padding: var(--md-space-3) var(--md-space-3-5);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-r-ctl);
+    background-color: var(--md-surface-2);
+    box-shadow: inset 0 2px 0 var(--rpb-tone);
+  }
+
+  .md-rpb-maint-head {
+    display: flex;
+    align-items: center;
+    gap: var(--md-space-2);
+  }
+
+  .md-rpb-maint-no {
+    color: var(--rpb-ink);
+    font-family: var(--md-font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .md-rpb-maint-tag {
+    margin: 0;
+    padding: 2px var(--md-space-2);
+    border: 1px solid var(--md-border-strong);
+    border-radius: var(--md-r-xs);
+    color: var(--md-fg-muted);
+    font-size: var(--md-text-xs);
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .md-rpb-maint-en {
+    margin-left: auto;
+    color: var(--md-fg-muted);
+    font-family: var(--md-font-mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+
+  .md-rpb-maint-body {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--md-space-3);
+    margin-top: var(--md-space-2);
+  }
+
+  .md-rpb-maint-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .md-rpb-maint-text p {
+    margin: 0;
+    color: var(--md-fg);
+    font-size: 13px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .md-rpb-maint-text .md-rpb-keys {
+    margin-top: var(--md-space-2);
+  }
+
+  .md-rpb-maint-fig {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border: 1px dashed var(--md-border-strong);
+    border-radius: var(--md-r-sm);
+    background-color: var(--md-surface);
+    color: var(--rpb-tone);
+  }
+
+  .md-rpb-maint-svg {
+    display: block;
+    width: 38px;
+    height: 38px;
+  }
+
+  /* ---------- 平板：页头纵排、铭牌整宽；剖面落到行上方居中、五条行单列 ---------- */
+  @media (width < 1024px) {
+    .md-rpb-page .md-page-head-actions {
+      grid-row: 5;
+      justify-self: stretch;
+      margin-top: var(--md-space-3);
+    }
+
+    .md-rpb-head-side {
+      flex: 0 1 auto;
+      width: 100%;
+    }
+
+    .md-rpb-head-main {
+      grid-row: 4;
+      margin-top: 0;
+    }
+
+    .md-rpb-plate {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      grid-template-areas:
+        'head head'
+        'title specs'
+        'foot note';
+      column-gap: var(--md-space-6);
+      align-items: start;
+    }
+
+    .md-rpb-plate-head {
+      grid-area: head;
+    }
+
+    .md-rpb-plate-title {
+      grid-area: title;
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .md-rpb-plate-specs {
+      grid-area: specs;
+      padding: 0;
+    }
+
+    .md-rpb-plate-foot {
+      grid-area: foot;
+      align-self: end;
+    }
+
+    .md-rpb-plate-note {
+      grid-area: note;
+    }
+
+    .md-rpb-site-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .md-rpb-figure {
+      width: 100%;
+    }
+
+    .md-rpb-figure-body {
+      height: 245px;
+    }
+
+    .md-rpb-row {
+      grid-template-columns: 40px minmax(0, 1fr);
+      row-gap: var(--md-space-1);
+    }
+
+    .md-rpb-row-no {
+      grid-row: 1 / span 3;
+    }
+
+    .md-rpb-row-name,
+    .md-rpb-row-text,
+    .md-rpb-row .md-rpb-keys {
+      grid-column: 2;
+    }
+  }
+
+  /* ---------- 窄屏：铭牌改回纵排；01 / 02 单列 ---------- */
+  @media (width < 720px) {
+    .md-rpb-plate {
+      display: block;
+    }
+
+    .md-rpb-plate-title {
+      margin: var(--md-space-2) 0 var(--md-space-3);
+      padding-bottom: var(--md-space-2);
+      border-bottom: 1px solid var(--md-border);
+    }
+
+    .md-rpb-plate-specs {
+      padding: 0 0 var(--md-space-3);
+    }
+
+    .md-rpb-plate-foot {
+      padding-top: var(--md-space-2);
+    }
+
+    .md-rpb-plate-note {
+      margin-top: var(--md-space-2);
+    }
+
+    .md-rpb-site-body {
+      gap: var(--md-space-3);
+    }
+
+    .md-rpb-figure {
+      padding: var(--md-space-2);
+    }
+
+    .md-rpb-figure-body {
+      height: 220px;
+    }
+
+    .md-rpb-maint-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 360 档：铭牌标题与读数收一档（与设计板 mobile 360 预览一致） ---------- */
+  @media (width < 480px) {
+    .md-rpb-plate-title b {
+      font-size: 28px;
+    }
+
+    .md-rpb-plate-spec b {
+      font-size: 20px;
+    }
+  }
+}

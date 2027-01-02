@@ -1,9 +1,10 @@
 # S9 · 中继台建设与维护页面重设计方案
 
-> **性质**：**设计提案 + 设计板落地**。描述 `/repeater-build` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
+> **性质**：**设计提案 + 设计板落地 + 产品落地**。描述 `/repeater-build` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_repeater_build`（`docs/design/modern/s9/src/pages/pg_repeater_build.js` + `style/page-specific.css` 的 `.s9-rpb-*` 段），
-> **产品页未改**（`crates/app/src/pages/repeater_build.rs` 仍是 `KnowledgePage` 的两段静态区块，现代风 / 像素风都未改）。
-> **功能基线**：`crates/app/src/pages/repeater_build.rs` 的**现行全部功能**——页头标题 / 副标题、
+> 2027-01-02 现代风产品页已按本方案落地（`crates/app/src/pages/repeater_build/modern/` + `style/modern/kit/132-repeater-build.css`，见 §10–§11）；
+> 像素风保留旧版知识页的两段静态区块（`pages/repeater_build/pixel.rs`）。
+> **功能基线**：重构前 `crates/app/src/pages/repeater_build.rs`（现 `pages/repeater_build/pixel.rs`）的**全部功能**——页头标题 / 副标题、
 > 5 条建设要素（术语 + 说明）、4 条维护要点，以及路由外壳追加的「自测 3 题」「相关主题」；逐项对照见 §1.1 与 §4.0。
 > **视觉基线**：[`s9-console-design-spec.md`](s9-console-design-spec.md) §3–§7 与 `docs/design/modern/s9/` 的运行中源码；
 > 取值以源码为准（规范 §1.3）。本文的 `s9-rpb-*` 类名与 S9 的 `--*` token **不进入产品代码**（规范 §1.1）。
@@ -26,8 +27,8 @@
    中间 `≥ 80dB`）与电源（`UPS + 电池`）、左上角的频差尺（输入 / 输出，`如 ±5 MHz`）。右侧是 B1–B5 五条要素行，
    每行保留 core 的原文整句，右侧只加 2–3 枚从原句摘出的词。五条不再是一张 5 项等权的 `dl`。
 3. **五条原文只出现一次**。剖面与摘词都是呈现派生：剖面只画「高处 / 天线 / 双工器 / 电源 / 频差」的示意位置，
-   不按真实比例、不画接线、不补频点；B1–B5 与「台站 / 射频 / 供电 / 频差」标签只服务扫读，不表示施工顺序。
-4. **02 把四条维护圆点变成 2 × 2 维护卡**。M1 检测（输出功率 / 驻波比 / 接收灵敏度）、M2 记录（通联日志 / 故障 /
+   不按真实比例、不画接线、不补频点；B1–B5 与「选址 / 射频 / 供电 / 频差」标签只服务扫读，不表示施工顺序。
+4. **02 把四条维护圆点变成 2 × 2 维护卡**。M1 检测（输出功率 / 驻波比 / 接收灵敏度）、M2 日志（通联日志 / 故障 /
    追溯与排障）、M3 防雷（防雷接地 / 雷雨季节前 / 重点检查）、M4 合规（频率协调 / 执照要求 / 避免干扰其他台站）。
    每张卡一幅 54px 小图（三格表、记录页、雷电与地、文件与校验章），只表示物件形态，不做进度或打卡。
 5. **维护周期不编**。原文只在 M1 写「定期」、在 M3 写「雷雨季节前」，M2 / M4 没有周期词；新版把这句话放在 02 的
@@ -145,7 +146,7 @@
 
 - **页头**：身份与边界，右侧一块台站铭牌（两枚原文数值 + 5 / 4 计数）。
 - **01 台站剖面与五要素**：左侧剖面把「高处、天线与覆盖、双工器与收发、电源、频差」画在一张图上；右侧 B1–B5 逐条给出原文。
-- **02 维护四则**：四张卡把「检测 / 记录 / 防雷 / 合规」的对象与原文并置，明确只有两条有周期词。
+- **02 维护四则**：四张卡把「检测 / 日志 / 防雷 / 合规」的对象与原文并置，明确只有两条有周期词。
 - **03 页尾**：自测 3 题与相关主题，交给路由外壳。
 
 ### 2.2 六条设计原则
@@ -165,7 +166,7 @@
 │ 中继台建设与维护  建设 / BUILD             │ 中继台 / REPEATER SITE      │
 │ 5 个建设要素 · 4 条维护要点 · 3 条相关主题 │ ≥ 80 dB      ±5 MHz        │
 │ 选址 · 双工器 · 覆盖 · 维护                │ 收发隔离度   频差 · 示例    │
-│ 读法 01 剖面定位 → 02 原文核对 → 03 维护   │ 5 建设要素   4 维护要点     │
+│ 读法 01 看剖面 → 02 读五条 → 03 记维护     │ 5 建设要素   4 维护要点     │
 └───────────────────────────────────────────┴────────────────────────────┘
 ┌ 01 台站剖面与五要素 ─────────────────────────────────────────────────────┐
 │ 左侧 320px 剖面              │ 右侧 B1–B5：编号 / 术语 / 原文 / 摘词       │
@@ -176,7 +177,7 @@
 │  高处选址                    │ B5 频率   按当地…        [频率协调]…        │
 └──────────────────────────────┴───────────────────────────────────────────┘
 ┌ 02 维护四则 2 × 2 ────────────────────────────────────────────────────────┐
-│ M1 检测 / 三格表      │ M2 记录 / 记录页                                  │
+│ M1 检测 / 三格表      │ M2 日志 / 记录页                                  │
 │ M3 防雷 / 雷电与地    │ M4 合规 / 文件与校验章                            │
 └───────────────────────────────────────────────────────────────────────────┘
 ┌ 03 页尾：自测 3 题 / 相关主题 3 条（路由外壳） ────────────────────────────┐
@@ -208,7 +209,7 @@
 
 ### 3.3 窄屏（≤ 720px，含 360 / 390 / 480）
 
-- 页头纵排；铭牌保留两枚读数并改为整块；01 剖面在上（最大 460px，居中）、五条行单列；02 单列；03 单列。
+- 页头纵排；铭牌保留两枚读数并改为整块；01 剖面在上（整宽铺满）、五条行单列；02 单列；03 单列。
 - 手机预览 480 / 390 / 360：页面 **432×5,494.6 / 342×6,091.8 / 312×6,268.9px**；
   01 **1,314.7 / 1,458.8 / 1,488.6px**；02 **737.9 / 949.7 / 978.7px**；03 **439.2 / 481 / 513.6px**。
 - 五条行在窄屏是「编号 + 术语 / 原文 / 摘词」三行结构，编号竖线跨三行；摘词折行不横向滚动。
@@ -249,7 +250,7 @@
 │ 身份                │
 │ 铭牌（整宽）         │
 ├─────────────────────┤
-│ 剖面（≤460 居中）    │
+│ 剖面（整宽铺满）      │
 │ B1–B5（整宽）        │
 ├─────────────────────┤
 │ M1 │ M2             │
@@ -295,7 +296,7 @@
 - 副标题沿用 `radio.site-selection-duplexers-coverage`：「选址 · 双工器 · 覆盖 · 维护」。
 - 边界句：「本页只收选址、双工器、天线、电源与频率的原文要点，以及四条维护纪律；中继查询归中继台与网关，
   天线施工归天线架设，防雷归接地与防雷。」——只点名，不新增页内链接。
-- 读法条：`读法` + `01 剖面定位` → `02 原文核对` → `03 维护四条`。它是设计标注，不是交互步骤。
+- 读法条：`读法` + `01 看剖面` → `02 读五条` → `03 记维护`。它是设计标注，不是交互步骤。
 - 三标签：`STATIC · 编译期`、`SIG · READ`、`NO INPUT · 只读`。
 - **台站铭牌**：`STATION PLATE / SIG · READ`、`中继台 / REPEATER SITE`；两枚读数：
   `≥ 80 dB`（收发隔离度 · 通常 · 双工器）与 `±5 MHz`（频差 · 示例 · 输入 / 输出）；
@@ -315,8 +316,8 @@
     背景是 20px 工程网格与虚线画框，标注「示意 · 非比例」。
 - **B1–B5 行**：编号 + 术语 + 英文 / 分组 + 原文整句 + 2–3 枚摘词。桌面一行一条，原文一行的宽度约 306px，
   B1 / B2 / B3 / B4 都在一行内，B5 因句子最长自然折成两行；窄屏改为「编号竖线 + 右侧三行」。
-- 分组标签：B1 台站、B2 射频、B3 射频、B4 供电、B5 频差。只用于扫读，不表示隶属或施工顺序。
-- 脚注：「剖面、B1–B5、英文标签与『台站 / 射频 / 供电 / 频差』分组只服务扫读：位置不按真实比例，不是接线图或
+- 分组标签：B1 选址、B2 射频、B3 射频、B4 供电、B5 频差。只用于扫读，不表示隶属或施工顺序。
+- 脚注：「剖面、B1–B5、英文标签与『选址 / 射频 / 供电 / 频差』分组只服务扫读：位置不按真实比例，不是接线图或
   施工图；摘词只从原文取词，原文整句仍是唯一事实。」
 
 ### 4.3 02 维护四则 / MAINTENANCE
@@ -325,7 +326,7 @@
 - 四张卡（2 × 2，每张顶部 2px tone 线）：
   - **M1 检测 / TEST**：原文「定期检测输出功率、驻波比与接收灵敏度。」；摘词：输出功率、驻波比、接收灵敏度；
     小图：三根高低不同的测量柱与顶部指针。
-  - **M2 记录 / LOG**：原文「记录通联日志与故障，便于追溯与排障。」；摘词：通联日志、故障、追溯与排障；
+  - **M2 日志 / LOG**：原文「记录通联日志与故障，便于追溯与排障。」；摘词：通联日志、故障、追溯与排障；
     小图：记录页 + 三行横线。
   - **M3 防雷 / GROUND**：原文「做好防雷接地，雷雨季节前重点检查。」；摘词：防雷接地、雷雨季节前、重点检查；
     小图：雷电 + 地符号。
@@ -572,21 +573,80 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 - 设计板带侧栏，页面可用宽度比视口少约 278px；因此设计板在 **1280 以下**把剖面与五条行改为纵排。
   产品版心 1,136px 时，桌面并排的可用视口会更窄，落地时可按产品实际版心重新取断点。
-- 剖面 SVG 的文字随图缩放：390 手机预览下约 12px，360 下约 11px；图外原文仍是唯一信息源。
+- 剖面 SVG 的文字随图缩放（14 / 11 viewBox 单位 × 显示高 / 300）：桌面约 12.2px、720–1023 约 11.3px、≤720 约 10.2px；与其它页图表文字同口径（如测量实验室曲线 9.5px），图外原文仍是唯一信息源，不纳入 HTML 的 ≥12px 字号断言。
 - 数据契约表在 ≤1024 需要在自己的容器里横滑；这是有意的容器滚动，不是页面横向溢出。
 - 运行时 `S9.enforceMinFont` 会把若干全局 11px 注释抬到 12px；最终 DOM 没有中文 <12px，但会带来少量行高变化。
-- 本页未改产品代码，因此没有新增 / 修改 e2e 用例；产品落地时需按 `docs/engineering/testing.md` 的口径补测。
+- 本节为落板时的记录；产品落地与 e2e 见 §10–§11 与[第二轮审核](s9-repeater-build-modern-review.md)。
 
 ---
 
 ## 9. 未做与后续
 
-1. **产品实现未做**：`crates/app/src/pages/repeater_build.rs` 仍是 `KnowledgePage` + `ConceptsSection` + `BulletSection`；
-   现代风 / 像素风都未改。本设计只落在 `docs/design/modern/s9/`。
+1. **产品实现**：已按 §10–§11 落地——现代风 `pages/repeater_build/modern/`（13 文件），像素风保留旧版知识页
+   （`pages/repeater_build/pixel.rs`）。
 2. **不新增数据与功能**：没有新增第 6 个建设要素、第 5 条维护、频点、设备清单、检查状态或题库。
-3. **落地时的最小改动**：若产品采用本方案，建议先替换页头与 01（剖面 + B1–B5），再替换 02（维护卡），
-   页尾与 i18n 字典保持不变；`kt_tracked`、`PageSignature::Read`、`topic_quiz` / `related` 登记都无需改动。
-4. **译文**：14 个译键已存在（en / es）；新增的板内英文小标（SITE SECTION / MAINTENANCE）是设计标注，
-   不需要进入产品词典。
+3. **落地范围**：页头与 01 / 02 按本方案替换，页尾（自测 / 相关主题）仍由路由外壳追加；
+   `kt_tracked`、`PageSignature::Read`、`topic_quiz` / `related` 登记未改；旧版的两段区块保留在像素风。
+4. **译文**：原有 14 个知识库译键保留；产品另新增 52 条三语 `knowledge.rpb-*` 词条（含面板标题词条与
+   `rpb-count-build` / `rpb-count-maint` 复数变体），见 §10。
 5. **后续可评估**：是否把「≥80dB / ±5MHz」作为可复制的阅读要点、是否为维护卡增加打印样式；
    这些都需要单独的产品决策，不在本次范围。
+
+---
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-02）
+
+现代风 `/repeater-build` 已按本方案落成 S9「台站剖面台」（STATION SECTION）：页头（眉标 `REFERENCE / REPEATER SITE` / 30px 标题 + 等宽后缀 `建设 / BUILD` + 3 组派生计数 `5 个建设要素 · 4 条维护要点 · 3 条相关主题` / 副标题「选址 · 双工器 · 覆盖 · 维护」/ 范围说明 / 三步读法 `01 看剖面 · 02 读五条 · 03 记维护` / 右栏 300px 台站铭牌）→ 01 台站剖面与五要素（320px 剖面 + B1–B5 五行 + 摘词）→ 02 维护四则（M1–M4 2 × 2 维护卡）。像素风保留旧版知识页的两段静态区块（`pages/repeater_build/pixel.rs`：建设要素 + 维护要点）。页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的页尾位置 / 版式状态 / 数据契约 / 族级参考面板、页头签名徽标与 `F.note` 派生说明不进产品页。
+
+- **页面拆分**：`crates/app/src/pages/repeater_build.rs` 拆成 `pages/repeater_build/{mod.rs, pixel.rs}` + `modern/` 13 个文件（`mod.rs` / `page.rs` / `head.rs` / `plate.rs` / `figure.rs` / `figure_svg.rs` / `site_panel.rs` / `build_row.rs` / `maint_panel.rs` / `maint_card.rs` / `maint_glyph.rs` / `labels.rs` / `tests.rs`）。两套皮肤都渲染 `crates/core` 的中文原文，知识库词典在风格分支之前统一挂一次 `data::use_knowledge_i18n`（像素风虽走 `KnowledgePage`，现代风自带页头不经它）。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernReadPath`（`ReadPath::Steps`，标签默认 `读法索引`）/ `ModernPanel` / `ModernPanelFoot` / `Deferred` / `ui::TextValue` / `i18n::{t, tf, tp, excerpt_key}` / `data::{kt_tracked, core_text_tracked, use_knowledge_i18n}` / `kit_modern::use_svg_size`；未新增跨页通用组件，页面级组件均在 `pages/repeater_build/modern/`。
+- **页头与铭牌**：`InstrumentCounts::Groups` 三组计数（`rpb-count-build`、`rpb-count-maint` 复数词条；相关主题复用 `ai-related-count`）；范围说明 80ch（设计期「只收原文要点」改写为读者向「只做速查…分别见…」）；三步读法走共享 `ModernReadPath`；`<1024` 页头纵排、铭牌整宽（`721–1023` 为头 / 标题 + 规格 / 脚 + 注 三行网格，`<720` 改回纵排，页头栏距按设计 12px）；铭牌两枚数值取 `REPEATER_PLATE_ISOLATION` / `REPEATER_PLATE_OFFSET`（只摘原文门槛与示例，单测核对原文包含），脚注保留「不是本台实测」；`rpb-plate-aria` 用 `tf` 拼两段计数词条，避免一句话多计数；铭牌标题复用 `flt-scene-repeater`（「中继台」）、脚注两项复用 `common.build-elements` / `common.maintenance-notes`；`<480` 铭牌标题 28px / 读数 20px（与设计板 mobile 360 档一致）。
+- **01 台站剖面与五要素**：两栏 `320px minmax(0,1fr)`（`<1024` 单列、剖面卡铺满整宽不设居中限宽、五行改 `40px + 1fr` 两列）；面板 meta `5 项 · B1–B5`（复用 `exam-schedule-count-checks`）；五行 B1–B5 由 `REPEATER_BUILD` + `REPEATER_BUILD_META` 派生，摘词经 `labels.rs` 映射（中文释义全站唯一的 5 枚复用既有词条：`flt-skey-repeater-2` / `frequency-coordination` / `tools.swr` / `receiver-sensitivity-toc` / `shell.logbook`）；分组 `选址 / 射频 / 供电 / 频差`（`台站` 改 `选址`，`频差` 复用 `radio.offset`）；脚注改为读者向扫读提示。
+- **台站剖面铺满剖面区并按盒子宽高比重绘**：`<1024` 单列时剖面卡铺满父元素整宽（不设 `max-width: 460px` 居中限宽），`.md-rpb-figure-body` 在桌面固定 264px 高（与中文五行等高约 386px，`align-items: start` 避免 en / es 长译文把剖面卡拉高）、`<1024` 高 245px、`<720` 高 220px，SVG `width: 100%; height: 100%` 铺满整个剖面区；组件用 `use_svg_size` 观察自身宽高并在 `Memo` 里调 `ham_web_core::page_head_svg::fit_svg_geometry(360, 300, w, h, 标记)`（`viewBox` 高保持 300、宽 = 300 × 宽 / 高，标记按 x 系数展开，圆环半径 26 / 42 / 58 与字号 / 描边不变）：桌面 292 × 262 → `0 0 334.35 300`，1023px 整宽 917 × 243 → `0 0 1132.1 300`，900px 794 × 243 → `0 0 980.25 300`，720px 614 × 243 → `0 0 758.02 300`，480px 382 × 218 → `0 0 525.69 300`，390px 292 × 218 → `0 0 401.83 300`，320px 222 × 218 → `0 0 305.5 300`；`getScreenCTM()` 横纵等比、无 `preserveAspectRatio`；覆盖标签右端锚定（原稿 `x="354"` + `text-anchor="end"`），es `Cobertura` 不越出 viewBox；图内文字在 `Memo` 中调 `t()`，原地切语言同步重绘；设计板 `responsive-svg.js` 同步登记 `.s9-rpb-figure-svg`（`fit: 'box'`，`scaleX(360, { keepArcs: true })`）并同步剖面区高度与 `pg_repeater_build.js` 的覆盖标签锚点。
+- **图例铺满**：五枚图例 `.md-rpb-figure-legend` 改 `display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;`（图例容器与剖面内容同宽，单行首尾贴两侧 2px 内沿；en / es 长译文折行后各行仍撑满，`overflow-wrap: anywhere`）；设计板 `.s9-rpb-figure-legend` / `.s9-rpb-legend` 同步。
+- **02 维护四则**：`ModernPanel` 标题 H2 + meta `4 条 · 检测 / 日志 / 防雷 / 合规`（M2 短标签改用「日志」：中文释义全站唯一，「记录」已被 `contest.log-it` 占用）、2 × 2（`<720` 单列）卡片 `box-shadow: inset 0 2px 0 var(--rpb-tone)` + 54px 小图（`MaintGlyph` 56 × 56 静态线框，只画检测 / 日志 / 防雷 / 合规四种物件形态）+ 摘词；卡片标签复用 `radio.log` / `por-chip-lightning` / `atv-tip-tag-1`，`检测` 新建 `rpb-tag-test`。
+- **core 扩展**：`ham_web_core::repeater_build` 新增 `RepeaterBuildMeta` / `REPEATER_BUILD_META`（B1–B5、`en`、`tone`、`domain`、2–3 摘词）、`RepeaterMaintMeta` / `REPEATER_MAINT_META`（M1–M4、`en`、`tone`、`tag`、3 摘词）、`REPEATER_PLATE_ISOLATION` / `REPEATER_PLATE_OFFSET`、`repeater_build_count()` / `repeater_maint_count()` 与 3 条新单测（原 `repeater_build_data_populated` 保留）；台站剖面的重绘几何复用已有的 `ham_web_core::page_head_svg::fit_svg_geometry`（`box_view_width` + x 系数展开，已有单测），不新增第二套几何。
+- **样式与词条**：新分片 `kit/132-repeater-build.css`（57 个 `md-rpb-*` 类，类名索引总 8,857 / 298 组，在 `kit.css` 注册）；`.md-rpb-page` 写入 `09-page-head.css` 19 处、`12-instrument.css` 6 处与 `interaction.css` 2 处（`read` 签名不计章节号）；新增 52 条三语 `knowledge.rpb-*` 词条（含 `rpb-count-build` / `rpb-count-maint` 复数变体），复用既有词条（见上）；脚注与范围说明改成读者语言；面板内距统一 `ModernPanel` 默认 14px（设计板 16px 收口，记入取舍）。
+- **占位实测**：`Deferred` 占位 02 维护四则 `22rem`（352px），低于三语 × 10 档实测下限 366px（zh 1440 / 1024；见 §11 与 [performance.md](../../engineering/performance.md) §2）。
+
+<a id="review"></a>
+## 11. 审核与验证（2027-01-02）
+
+对照设计板 `pg_repeater_build` / `.s9-rpb-*`、`docs/ui/modern.md` §3 / §5.3 与 `s9-product-copy-cleanup.md` §5 自查，处理项如下：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| R-01 | P2 | `modern/figure_svg.rs` / `132-repeater-build.css` / `responsive-svg.js` | 反馈「台站剖面 / SECTION 的图例没有填满父元素空间、svg 也没有重绘」：初版剖面是固定比例插图（`width: 100%; height: auto`，缩在剖面区里留空、无几何重绘）、`<1024` 剖面卡限宽 460px 居中、图例按内容宽度聚在左侧 | 剖面卡 `<1024` 改为铺满父元素整宽（去掉 `max-width: 460px` 居中限宽，1020px 下卡宽 ≈ 945px），SVG 改 `width: 100%; height: 100%` 铺满剖面区（桌面固定 264px 且 `align-items: start`，en / es 长译文把右侧五行撑高时剖面卡不被拉高；`<1024` 245px、`<720` 220px），改用 `use_svg_size` + 共享 `fit_svg_geometry` 按盒子宽高比重绘（viewBox 高恒 300、宽随盒子比例变化：桌面 334.35、1023px 1132.1、900px 980.25、720px 758.02、390px 401.83、320px 305.5；圆环半径不变，无拉伸）；图例改 `justify-content: space-between` 铺满卡片内容宽（折行后各行撑满）；设计板 `responsive-svg.js` 改登记 `fit: 'box'` + `scaleX(360, { keepArcs: true })`、`page-specific.css` 同步整宽与剖面区高度，e2e 断言剖面卡铺满父元素、剖面铺满剖面区、viewBox 宽高比跟随盒子、图例首尾贴两侧内沿 |
+| R-02 | P3 | `modern/figure_svg.rs` / `pg_repeater_build.js` | es `Cobertura` 在 `x="306"` 左对齐时超出 viewBox 360 右缘（被裁切）；图内标签需随语言切换 | 覆盖标签改右端锚定（原稿 `x="354"` + `text-anchor="end"`，重绘按 x 系数展开后仍贴右内沿）；图内文字放进 `Memo` 调 `t()`，原地切语言同步重绘 |
+| R-03 | P3 | `132-repeater-build.css` `.md-rpb-row-name i` | en / es 的 `OFFSET · Offset`（115px）/ `SITE · Emplazamiento`（154px）在桌面 112px 名称列里 `nowrap` 被裁切（`i18n_layout.spec.ts` 现代风两处 / 六处文本裁剪） | 去掉 `white-space: nowrap`，改 `overflow-wrap: anywhere` 允许折行；`i18n_layout.spec.ts` 现代风 / 像素风 `/repeater-build` 各 3 项通过 |
+| R-04 | P3 | `core/src/repeater_build.rs` / `labels.rs` / `data/i18n` | 摘词中文释义全站唯一：`收发隔离度` / `频率协调` / `驻波比` / `接收灵敏度` / `通联日志` / `双工器` / `天线` / `电源` / `频差` / `发` / `覆盖` / `记录` / `防雷` / `合规` 等已有词条被占用；`台站` 的既有词条是 `tools.radiogram-station`（Station of origin）不能复用 | 复用既有词条（`flt-skey-repeater-2` / `frequency-coordination` / `tools.swr` / `receiver-sensitivity-toc` / `shell.logbook` / `flt-short-duplex` / `log.antenna` / `pw-node-source` / `radio.offset` / `rpt-viz-send` / `gnu-cover` / `radio.log` / `por-chip-lightning` / `atv-tip-tag-1`）；B1 分组改 `选址`（新词条 `rpb-domain-site`），M2 短标签改 `日志`（与英文小标 LOG 一致，`rpb-maint-foot` 与范围说明同步；设计板已同步） |
+| R-05 | P3 | `modern/figure.rs` `legend` / `data/knowledge-i18n` | `kt_tracked` 需要知识库词典；dev 构建缺 `/data/knowledge-i18n/{en,es}.json` 时图例术语回落中文 | 沿用 `testing.md` 环境口径（dev 验证前把 `dist/data/knowledge-i18n/{en,es}.json` 拷入 `dev-dist`）；e2e 校验 en / es 页面与剖面图内均无汉字 |
+| R-06 | P3 | `modern/labels.rs` / `modern/tests.rs` | 初版单测只在 `knowledge.json` 找复用词条，`filters.json` / `tools.json` 里的复用词查不到；且误把 `射频` 当唯一分组 | 自定义文案测试跨 `data/i18n/zh/*.json` 合并核对中文释义；去掉分组唯一断言；`core_text_tracked` 回落已加未知值断言 |
+| R-07 | P3 | `modern/build_row.rs` | 剖面面板 `id="md-rpb-site"` 与 B1 行 `id="md-rpb-site"` 撞号（同一页面重复 id，截图定位 / 锚点二义） | 行 id 改 `md-rpb-row-{key}`（B1–B5），面板保持 `md-rpb-site` / `md-rpb-maint`；e2e 断言同步 |
+
+**有意取舍**：
+- **断点归一化**：设计板 `<1280` 纵排对应产品 `<1024`（设计板侧栏占约 278px）；`<720` 铭牌回纵排、维护卡单列。
+- **段落英文小标**：`01 台站剖面与五要素 / SITE SECTION`、`02 维护四则 / MAINTENANCE` 沿用其它仪器页的面板标题形态（en `01 SITE SECTION` / `02 MAINTENANCE`）；设计板数据契约里的「SITE SECTION / MAINTENANCE 是设计标注」只说明它们不是原文译文，不禁止作为词条进入产品。
+- **铭牌读数**：`≥ 80 dB` / `±5 MHz` 按排版在各数值与单位间留一个空格（原文「≥ 80dB」「±5MHz」），单测按去空格后比对确认是原文摘录；不标本台实测。
+- **面板内距**：两块面板走 `ModernPanel` 默认正文 14px（设计板 16px 面板内距收口），引语 / 脚注不再另加左右内距。
+- **剖面铺满剖面区**：SVG 不保留固定高度比例，而是 100% 填满 `.md-rpb-figure-body`（桌面固定 264px，约与中文五行等高；en / es 行更高时剖面卡不被拉高；`<1024` 245px、`<720` 220px），按盒子宽高比重绘（`fit_svg_geometry`）；正形图元（覆盖环 r 26 / 42 / 58、字号 14 / 11、描边）不缩放，矩形与横坐标按 x 系数展开；设计板同口径。
+- **维护短标签**：M2 用「日志」（`radio.log`，设计板已同步），避免与 `contest.log-it`（记录 / Log it / Registrar）中文释义重复或复用动词短语当静态标签；maint meta、脚注与范围说明同步写「检测 / 日志 / 防雷 / 合规」。
+- **图内「UPS + 电池」**：与 B4 摘词共用 `rpb-word-ups`；图内 `≥ 80 dB` 取自 `REPEATER_PLATE_ISOLATION`，不重复维护字面量。
+
+**验证记录**（2027-01-02，3000 端口开发服）：
+- 代码：`cargo fmt --all --check`；`cargo clippy -p ham-web-core -- -D warnings`；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过。
+- 单测：`cargo test -p ham-web-core --lib repeater_build`（4 项：原数据非空 + 建设要素 / 维护要点元数据对齐 + 铭牌数值摘自原文）通过；`cargo test -p ham-web-app repeater_build` 3 项通过。
+- 静态守卫：`check-ui`、`check-structure`（8,857 个 `md-*` 类 / 298 组与索引一一对应）、`i18n-check`（三语各 11,934 条、中文释义唯一、无死条目、运行时语言包一致）通过。
+- 行为：`repeater_build_modern.spec.ts` **12/12** 在 3000 端口通过（结构文案 / 剖面铺满剖面区并按盒子宽高比重绘、图例铺满且不拉伸 / 三语 × 14 档版式与零横向溢出 / Deferred 分批与 352px 占位 / 5 组 axe / 像素风旧版）；`mobile_overflow.spec.ts` 与 `i18n_layout.spec.ts` 的 `/repeater-build` 在现代风 / 像素风三语各 3 项通过。
+- 门禁：`cargo make ci` 通过（check + release 前端构建 + `size-check` 68 项均在预算内）；release 实测 wasm raw 19,913,077 B / br 3,791,518 B（预算 3,797,000 B，余 5,482 B）、JS 胶水 br 16,821 B、样式表 br 210,159 B（预算 210,000 → 212,000 B，余 1,841 B）、`sw.js` br 5,340 B、`decode-worker.js` br 2,896 B（见 §12 与 [performance.md](../../engineering/performance.md) §5.1–§5.2）。
+
+---
+
+<a id="review-2"></a>
+## 12. 第二轮审核（2027-01-02，提交前）
+
+未提交变更（现代风 `/repeater-build` 落地）的第二轮审核与修复追踪见
+[中继台建设与维护现代风落地与审核追踪](s9-repeater-build-modern-review.md)：
+P1 体积预算与 `cargo make ci` 收口、P2 设计板与产品页文案双向同步、P3 文案残留 / 注释与文档失真 /
+360 档铭牌字号 / ROADMAP 列数，以及验证记录与提交前 TODO。

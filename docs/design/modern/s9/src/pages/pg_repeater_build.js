@@ -21,7 +21,7 @@ S9.RPB_BUILD = [
     tone: 'accent',
     en: 'SITE',
     term: '选址',
-    domain: '台站',
+    domain: '选址',
     text: '选高处以扩大覆盖，兼顾电源、天线与馈线条件。',
     keys: ['高处', '扩大覆盖', '电源 / 天线 / 馈线'],
   },
@@ -84,7 +84,7 @@ S9.RPB_MAINT = [
     key: 'log',
     tone: 'blue',
     en: 'LOG',
-    tag: '记录',
+    tag: '日志',
     text: '记录通联日志与故障，便于追溯与排障。',
     objects: ['通联日志', '故障', '追溯与排障'],
   },
@@ -126,7 +126,7 @@ S9.RPB_COUNT = {
   domains: new Set(S9.RPB_BUILD.map((b) => b.domain)).size,
 };
 
-/* ---------- 维护小图：只表达「检测 / 记录 / 防雷 / 合规」的物件形态 ---------- */
+/* ---------- 维护小图：只表达「检测 / 日志 / 防雷 / 合规」的物件形态 ---------- */
 S9.rpbMaintFig = (key) => {
   const common = 'class="s9-rpb-maint-svg" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
   if (key === 'test') {
@@ -210,7 +210,7 @@ S9.rpbFigureSvg = () => {
       <text x="116" y="96" class="s9-rpb-fig-label" text-anchor="middle">输出</text>
       <text x="58" y="252" class="s9-rpb-fig-label" text-anchor="middle">高处</text>
       <text x="286" y="52" class="s9-rpb-fig-label">天线</text>
-      <text x="306" y="84" class="s9-rpb-fig-label">覆盖</text>
+      <text x="354" y="84" class="s9-rpb-fig-label" text-anchor="end">覆盖</text>
       <text x="186" y="225" class="s9-rpb-fig-label" text-anchor="middle">发</text>
       <text x="294" y="225" class="s9-rpb-fig-label" text-anchor="middle">收</text>
       <text x="240" y="219" class="s9-rpb-fig-label" text-anchor="middle">双工器</text>
@@ -275,11 +275,11 @@ S9.B.pg_repeater_build = () => {
       </div>
       <p class="s9-rpb-sub">选址 · 双工器 · 覆盖 · 维护</p>
       <p class="s9-rpb-scope">本页只收选址、双工器、天线、电源与频率的原文要点，以及四条维护纪律；中继查询归中继台与网关，天线施工归天线架设，防雷归接地与防雷。</p>
-      <div class="s9-rpb-read" role="group" aria-label="读法：先看剖面定位，再读五条原文，最后记维护四条">
+      <div class="s9-rpb-read" role="group" aria-label="读法：先看剖面，再读五条，最后记维护">
         <b>读法</b>
-        <span><i class="s9-mono">01</i>剖面定位</span>
-        <span><i class="s9-mono">02</i>原文核对</span>
-        <span><i class="s9-mono">03</i>维护四条</span>
+        <span><i class="s9-mono">01</i>看剖面</span>
+        <span><i class="s9-mono">02</i>读五条</span>
+        <span><i class="s9-mono">03</i>记维护</span>
       </div>
       <div class="s9-rpb-tags">${F.tag('STATIC · 编译期')}${F.tag('SIG · READ', { tone: 'blue' })}${F.tag('NO INPUT · 只读')}</div>
     </div>
@@ -320,16 +320,16 @@ S9.B.pg_repeater_build = () => {
       ${S9.rpbFigure()}
       <div class="s9-rpb-rows" role="list" aria-label="五项建设要素">${S9.RPB_BUILD.map(S9.rpbRow).join('')}</div>
     </div>
-    <div class="s9-rpb-foot">${F.note('剖面、B1–B5、英文标签与「台站 / 射频 / 供电 / 频差」分组只服务扫读：位置不按真实比例，不是接线图或施工图；摘词只从原文取词，原文整句仍是唯一事实。')}</div>
+    <div class="s9-rpb-foot">${F.note('剖面、B1–B5、英文标签与「选址 / 射频 / 供电 / 频差」分组只服务扫读：位置不按真实比例，不是接线图或施工图；摘词只从原文取词，原文整句仍是唯一事实。')}</div>
   `, { className: 's9-rpb-site', attrs: `aria-labelledby="rpb-site-h" ${S9.attrI(2)}`, flush: true, tag: 'section', head: F.panelHead('01 台站剖面与五要素 / SITE SECTION', `${C.build} 项 · B1–B5 · 原文照录`) })}`;
 
   /* ---------- 02 维护四则 ---------- */
   const maintPanel = `${F.panel('', '', `
-    <h3 class="s9-sr-only" id="rpb-maint-h">维护四则：检测、记录、防雷与合规</h3>
+    <h3 class="s9-sr-only" id="rpb-maint-h">维护四则：检测、日志、防雷与合规</h3>
     <p class="s9-rpb-lead">四条并列。原文只在 M1 写「定期」、在 M3 写「雷雨季节前」，M2 / M4 没有周期词 —— 不补排期、不补检查表状态。</p>
     <div class="s9-rpb-maint-grid" role="list" aria-label="四条维护要点">${S9.RPB_MAINT.map(S9.rpbMaintCard).join('')}</div>
-    <div class="s9-rpb-foot">${F.note('四条按 core 源顺序；卡片标签（检测 / 记录 / 防雷 / 合规）、对象摘词与小图只从原文取词，不表示优先级、执行顺序、周期或负责人。本页没有勾选、打卡、提醒或记录功能。')}</div>
-  `, { className: 's9-rpb-maint-panel', attrs: `aria-labelledby="rpb-maint-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 维护四则 / MAINTENANCE', `${C.maint} 条 · 检测 / 记录 / 防雷 / 合规`) })}`;
+    <div class="s9-rpb-foot">${F.note('四条按 core 源顺序；卡片标签（检测 / 日志 / 防雷 / 合规）、对象摘词与小图只从原文取词，不表示优先级、执行顺序、周期或负责人。本页没有勾选、打卡、提醒或记录功能。')}</div>
+  `, { className: 's9-rpb-maint-panel', attrs: `aria-labelledby="rpb-maint-h" ${S9.attrI(3)}`, flush: true, tag: 'section', head: F.panelHead('02 维护四则 / MAINTENANCE', `${C.maint} 条 · 检测 / 日志 / 防雷 / 合规`) })}`;
 
   /* ---------- 03 页尾位置 ---------- */
   const after = `${F.panel('', '', `
@@ -388,7 +388,7 @@ S9.B.pg_repeater_build = () => {
           [F.mono('页面元数据'), '/repeater-build · 标题「中继台建设与维护」· 副标题「选址 · 双工器 · 覆盖 · 维护」· 分组「通联 · 活动」· 签名 read', 'registry.rs · shell.json · radio.json · interaction.rs', F.badge('已登记', 'accent')],
           [F.mono('建设要素'), `${C.build} 对：术语 + 说明（逐字）`, 'ham_web_core::repeater_build::REPEATER_BUILD', F.badge('静态数据', 'accent')],
           [F.mono('维护要点'), `${C.maint} 条：正文（逐字）`, 'ham_web_core::repeater_build::REPEATER_MAINT', F.badge('静态数据', 'accent')],
-          [F.mono('剖面 / 分组 / 摘词'), '台站剖面；B1–B5；台站 / 射频 / 供电 / 频差；每行 2–3 枚摘词', '设计板派生 · 只取原文词与括注', F.badge('派生')],
+          [F.mono('剖面 / 分组 / 摘词'), '台站剖面；B1–B5；选址 / 射频 / 供电 / 频差；每行 2–3 枚摘词', '设计板派生 · 只取原文词与括注', F.badge('派生')],
           [F.mono('铭牌读数'), '≥ 80 dB（原文「通常 ≥ 80dB」）· ±5 MHz（原文「如 ±5MHz」）', '设计板派生 · 只摘原文数值', F.badge('派生')],
           [F.mono('页尾自测'), '/repeater-build → 操作，A 类题库抽 3 题', 'topic_quiz::TOPIC_TOPS + TopicQuiz', F.badge('本地题库 · 可空')],
           [F.mono('相关主题'), '中继台与网关 · 天线架设 · 接地与防雷 3 条', 'core::related::RELATED', F.badge('静态数据', 'accent')],

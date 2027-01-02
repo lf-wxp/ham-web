@@ -1743,6 +1743,8 @@ window.HAM_RESPONSIVE_SVG = (() => {
     { sel: '.s9-sl-sun-svg', vw: 240, vh: 150, fit: 'box', draw: scaleX(240, { keepArcs: true }) },
     { sel: '.s9-eme-link-svg', vw: 340, vh: 152, fit: 'box', draw: scaleX(340, { keepArcs: true }) },
     { sel: '.s9-eme-profile-svg', vw: 1000, vh: 132, fit: 'box', draw: scaleX(1000, { keepArcs: true }) },
+    // 中继台建设与维护：台站剖面铺满剖面区，按盒子宽高比重绘（CSS 高度桌面随卡片等高 / <1024 245px / <720 220px）。
+    { sel: '.s9-rpb-figure-svg', vw: 360, vh: 300, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-am-compare-glyph', vw: 96, vh: 44, fit: 'box', draw: scaleX(96, { keepArcs: true }) },
     { sel: '.s9-anz-chart-svg', vw: 360, vh: 320, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
     { sel: '.s9-anz-sweep-svg', vw: 360, vh: 220, fit: 'box', draw: scaleX(360, { keepArcs: true }) },
