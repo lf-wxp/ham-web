@@ -574,15 +574,30 @@
   "knowledge.china-ham-ham": "Walkie de aficionado (UHF)",
   "knowledge.chm-kicker": "OPERATING / CHINA · SATELLITE & 409 MHz",
   "knowledge.chm-title-en": "XW-2 / PMR 409",
-  "knowledge.chm-scope": {"one": "Dos secciones en una página: la sección A cubre la subida, la bajada y la baliza del {} satélite XW-2; la sección B compara la radio PMR de 409 MHz con el walkie de aficionado en banda, licencia, potencia y límites. Las predicciones de paso están en /satellites, los pasos de operación en /sat-operation y el cumplimiento de frecuencias en /compliance.", "other": "Dos secciones en una página: la sección A cubre la subida, la bajada y la baliza de los {} satélites XW-2; la sección B compara la radio PMR de 409 MHz con el walkie de aficionado en banda, licencia, potencia y límites. Las predicciones de paso están en /satellites, los pasos de operación en /sat-operation y el cumplimiento de frecuencias en /compliance."},
-  "knowledge.chm-count-transponders": {"one": "{} transpondedor", "other": "{} transpondedores"},
-  "knowledge.chm-count-aspects": {"one": "{} aspecto comparado", "other": "{} aspectos comparados"},
+  "knowledge.chm-scope": {
+    "one": "Dos secciones en una página: la sección A cubre la subida, la bajada y la baliza del {} satélite XW-2; la sección B compara la radio PMR de 409 MHz con el walkie de aficionado en banda, licencia, potencia y límites. Las predicciones de paso están en /satellites, los pasos de operación en /sat-operation y el cumplimiento de frecuencias en /compliance.",
+    "other": "Dos secciones en una página: la sección A cubre la subida, la bajada y la baliza de los {} satélites XW-2; la sección B compara la radio PMR de 409 MHz con el walkie de aficionado en banda, licencia, potencia y límites. Las predicciones de paso están en /satellites, los pasos de operación en /sat-operation y el cumplimiento de frecuencias en /compliance."
+  },
+  "knowledge.chm-count-transponders": {
+    "one": "{} transpondedor",
+    "other": "{} transpondedores"
+  },
+  "knowledge.chm-count-aspects": {
+    "one": "{} aspecto comparado",
+    "other": "{} aspectos comparados"
+  },
   "knowledge.chm-band-title": "Propiedad de bandas / BAND OWNERSHIP",
   "knowledge.chm-band-scale": "No a escala",
   "knowledge.chm-band-down-role": "Bajada de satélite · recepción",
-  "knowledge.chm-band-down-tag": {"one": "{} satélite", "other": "{} satélites"},
+  "knowledge.chm-band-down-tag": {
+    "one": "{} satélite",
+    "other": "{} satélites"
+  },
   "knowledge.chm-band-pmr-role": "Radio PMR · sin licencia",
-  "knowledge.chm-band-pmr-tag": {"one": "{} canal", "other": "{} canales"},
+  "knowledge.chm-band-pmr-tag": {
+    "one": "{} canal",
+    "other": "{} canales"
+  },
   "knowledge.chm-band-ham-role": "UHF de aficionado · servicio secundario",
   "knowledge.chm-band-ham-meta": "Incluye la subida de satélite {}",
   "knowledge.chm-band-aria": "Esquema de propiedad de bandas: de {} a {} MHz es la bajada de los satélites XW-2 (recepción), de {} a {} MHz es la banda de radios PMR sin licencia, de {} a {} MHz es el servicio secundario UHF de aficionado y la subida de satélite de {} a {} MHz cae dentro de la banda de aficionado; no a escala; 145 ↓ y 435 ↑ son los dos extremos del mismo transpondedor (inversión U/V); 409 no cae dentro de la banda de aficionado de 430–440 MHz.",
@@ -594,7 +609,10 @@
   "knowledge.chm-seg-ground": "Segmento terrestre",
   "knowledge.chm-seg-ground-en": "GROUND",
   "knowledge.chm-xw2-title": "02 Frecuencias del transpondedor XW-2 / TRANSPONDER DECK",
-  "knowledge.chm-xw2-meta": {"one": "{} satélite × 4 campos · valores de diseño de lanzamiento", "other": "{} satélites × 4 campos · valores de diseño de lanzamiento"},
+  "knowledge.chm-xw2-meta": {
+    "one": "{} satélite × 4 campos · valores de diseño de lanzamiento",
+    "other": "{} satélites × 4 campos · valores de diseño de lanzamiento"
+  },
   "knowledge.chm-modes-aria": "Resumen del modo del transpondedor",
   "knowledge.chm-mode-uv": "Modo U/V",
   "knowledge.chm-mode-bandwidth": "Ancho de banda de 20 kHz",
@@ -608,12 +626,21 @@
   "knowledge.chm-short-up": "Subida ↑",
   "knowledge.chm-xw2-foot": "Las frecuencias son valores de diseño de lanzamiento; consulta la página de estado de AMSAT para saber si siguen en órbita.",
   "knowledge.chm-pair-title": "03 Radio PMR vs walkie de aficionado / TWO LICENCES",
-  "knowledge.chm-pair-meta": {"one": "{} aspecto comparado · 2 identidades", "other": "{} aspectos comparados · 2 identidades"},
+  "knowledge.chm-pair-meta": {
+    "one": "{} aspecto comparado · 2 identidades",
+    "other": "{} aspectos comparados · 2 identidades"
+  },
   "knowledge.chm-stamp-ham": "Certificado + licencia",
   "knowledge.chm-ch20-aria": "Esquema de la banda PMR de 409 MHz: de {} a {} MHz, {} canales con separación de 12,5 kHz",
-  "knowledge.chm-ch20-mid": {"one": "{} canal · 12,5 kHz", "other": "{} canales · 12,5 kHz"},
+  "knowledge.chm-ch20-mid": {
+    "one": "{} canal · 12,5 kHz",
+    "other": "{} canales · 12,5 kHz"
+  },
   "knowledge.chm-ch20-foot": "Rejilla de canales · esquema",
-  "knowledge.chm-pmr-note": {"one": "La rejilla solo muestra el {} canal, no la frecuencia central de cada canal; el límite de potencia se rige por el anexo 3.", "other": "La rejilla solo muestra los {} canales, no la frecuencia central de cada canal; el límite de potencia se rige por el anexo 3."},
+  "knowledge.chm-pmr-note": {
+    "one": "La rejilla solo muestra el {} canal, no la frecuencia central de cada canal; el límite de potencia se rige por el anexo 3.",
+    "other": "La rejilla solo muestra los {} canales, no la frecuencia central de cada canal; el límite de potencia se rige por el anexo 3."
+  },
   "knowledge.chm-ham-aria": "Esquema de la banda UHF de aficionado de {} a {} MHz: la subida de los satélites XW-2 de {} a {} MHz cae dentro de la banda, colocada en proporción a la frecuencia",
   "knowledge.chm-ham-foot": "La subida del satélite cae dentro de la banda",
   "knowledge.chm-ham-note": "La posición dentro de la banda es proporcional a la frecuencia: solo indica dónde cae la subida del satélite dentro de {}–{} MHz, no como banda llena.",
@@ -4553,9 +4580,18 @@
   "knowledge.trx-chip-budget": "Importa más que el equipo",
   "knowledge.rcv-kicker": "EQUIPAMIENTO / MÉTRICAS DE RECEPTOR",
   "knowledge.rcv-title-en": "MÉTRICAS DE RECEPTOR",
-  "knowledge.rcv-count-metrics": {"one": "{} métrica", "other": "{} métricas"},
-  "knowledge.rcv-count-noise": {"one": "{} fundamento de ruido", "other": "{} fundamentos de ruido"},
-  "knowledge.rcv-count-tips": {"one": "{} consejo de mejora", "other": "{} consejos de mejora"},
+  "knowledge.rcv-count-metrics": {
+    "one": "{} métrica",
+    "other": "{} métricas"
+  },
+  "knowledge.rcv-count-noise": {
+    "one": "{} fundamento de ruido",
+    "other": "{} fundamentos de ruido"
+  },
+  "knowledge.rcv-count-tips": {
+    "one": "{} consejo de mejora",
+    "other": "{} consejos de mejora"
+  },
   "knowledge.rcv-intro": "Solo consulta rápida: empiece por la ventana de señal para separar hasta qué punto una señal débil aún se oye y cuándo empieza a distorsionar; lea las {} métricas de receptor según «significado / factores decisivos»; después recorra los {} fundamentos de ruido hasta el umbral de sensibilidad y aplique los consejos de mejora ({} en total). Esta página no se conecta a un equipo, no mide lecturas ni calcula presupuestos de enlace.",
   "knowledge.rcv-readpath-window": "Ver la ventana",
   "knowledge.rcv-readpath-adjust": "Ajustar recepción",
@@ -4580,8 +4616,14 @@
   "knowledge.rcv-readout-noise-sub": "Límite físico → umbral discernible → cascada",
   "knowledge.rcv-readout-tips-sub": "Prioridad → preamp → banda estrecha → notch",
   "knowledge.rcv-spec-title": "01 Placas de métricas / METRIC PLATES",
-  "knowledge.rcv-spec-meta": {"one": "{} métrica · {} núcleo + {} distorsión y espurios", "other": "{} métricas · {} núcleo + {} distorsión y espurios"},
-  "knowledge.rcv-spec-intro": {"one": "{} métrica se reparte en dos grupos: el grupo A son las tres que conviene mirar primero (sensibilidad / selectividad / rango dinámico) y el grupo B son las tres que solo aparecen con señales fuertes (intercepción de tercer orden / bloqueo / rechazo de imagen). Cada placa da el significado y los factores decisivos; las figuras solo muestran relaciones, sin frecuencia, nivel ni lecturas.", "other": "{} métricas se reparten en dos grupos: el grupo A son las tres que conviene mirar primero (sensibilidad / selectividad / rango dinámico) y el grupo B son las tres que solo aparecen con señales fuertes (intercepción de tercer orden / bloqueo / rechazo de imagen). Cada placa da el significado y los factores decisivos; las figuras solo muestran relaciones, sin frecuencia, nivel ni lecturas."},
+  "knowledge.rcv-spec-meta": {
+    "one": "{} métrica · {} núcleo + {} distorsión y espurios",
+    "other": "{} métricas · {} núcleo + {} distorsión y espurios"
+  },
+  "knowledge.rcv-spec-intro": {
+    "one": "{} métrica se reparte en dos grupos: el grupo A son las tres que conviene mirar primero (sensibilidad / selectividad / rango dinámico) y el grupo B son las tres que solo aparecen con señales fuertes (intercepción de tercer orden / bloqueo / rechazo de imagen). Cada placa da el significado y los factores decisivos; las figuras solo muestran relaciones, sin frecuencia, nivel ni lecturas.",
+    "other": "{} métricas se reparten en dos grupos: el grupo A son las tres que conviene mirar primero (sensibilidad / selectividad / rango dinámico) y el grupo B son las tres que solo aparecen con señales fuertes (intercepción de tercer orden / bloqueo / rechazo de imagen). Cada placa da el significado y los factores decisivos; las figuras solo muestran relaciones, sin frecuencia, nivel ni lecturas."
+  },
   "knowledge.rcv-legend-aria": "Leyenda de las placas de métricas",
   "knowledge.rcv-legend-fig": "Figura = esquema de relación",
   "knowledge.rcv-legend-text": "Texto = explicación de la métrica",
@@ -4596,8 +4638,14 @@
   "knowledge.rcv-fig-strong-adjacent": "Adyacente fuerte",
   "knowledge.rcv-fig-wanted": "Deseada",
   "knowledge.rcv-noise-title": "02 Cadena de ruido / NOISE CHAIN",
-  "knowledge.rcv-noise-meta": {"one": "{} entrada · límite físico → umbral discernible → cascada", "other": "{} entradas · límite físico → umbral discernible → cascada"},
-  "knowledge.rcv-noise-intro": {"one": "{} fundamento se ordena en cadena, del límite físico a la cascada del equipo completo: primero el suelo térmico de −174 dBm/Hz, luego la cifra de ruido del propio receptor para llegar a la señal mínima discernible MDS; ancho de banda, valor típico y temperatura de ruido son tres formas de convertir, y la fórmula de Friis encadena las etapas. Las etiquetas de la cadena solo sirven para leer.", "other": "{} fundamentos se ordenan en cadena, del límite físico a la cascada del equipo completo: primero el suelo térmico de −174 dBm/Hz, luego la cifra de ruido del propio receptor para llegar a la señal mínima discernible MDS; ancho de banda, valor típico y temperatura de ruido son tres formas de convertir, y la fórmula de Friis encadena las etapas. Las etiquetas de la cadena solo sirven para leer."},
+  "knowledge.rcv-noise-meta": {
+    "one": "{} entrada · límite físico → umbral discernible → cascada",
+    "other": "{} entradas · límite físico → umbral discernible → cascada"
+  },
+  "knowledge.rcv-noise-intro": {
+    "one": "{} fundamento se ordena en cadena, del límite físico a la cascada del equipo completo: primero el suelo térmico de −174 dBm/Hz, luego la cifra de ruido del propio receptor para llegar a la señal mínima discernible MDS; ancho de banda, valor típico y temperatura de ruido son tres formas de convertir, y la fórmula de Friis encadena las etapas. Las etiquetas de la cadena solo sirven para leer.",
+    "other": "{} fundamentos se ordenan en cadena, del límite físico a la cascada del equipo completo: primero el suelo térmico de −174 dBm/Hz, luego la cifra de ruido del propio receptor para llegar a la señal mínima discernible MDS; ancho de banda, valor típico y temperatura de ruido son tres formas de convertir, y la fórmula de Friis encadena las etapas. Las etiquetas de la cadena solo sirven para leer."
+  },
   "knowledge.rcv-chain-aria": "Fundamentos de ruido y sensibilidad, en orden de lectura",
   "knowledge.rcv-noise-tag-limit": "Límite físico",
   "knowledge.rcv-noise-tag-device": "Parámetro del dispositivo",
@@ -4607,7 +4655,10 @@
   "knowledge.rcv-noise-tag-equivalent": "Forma equivalente",
   "knowledge.rcv-noise-tag-cascade": "Cálculo en cascada",
   "knowledge.rcv-adjust-title": "03 Ajustes de recepción / RX ADJUST",
-  "knowledge.rcv-adjust-intro": {"one": "{} consejo ordena un flujo de ajuste: qué mirar primero → qué hacer con señal débil → cómo elegir banda estrecha → cómo bloquear una interferencia fuerte. Cada tarjeta da primero el consejo completo y luego extrae de él la acción y su coste u objetivo. No añade pasos, posiciones de mando ni modelos de equipo.", "other": "{} consejos ordenan un flujo de ajuste: qué mirar primero → qué hacer con señal débil → cómo elegir banda estrecha → cómo bloquear una interferencia fuerte. Cada tarjeta da primero el consejo completo y luego extrae de él la acción y su coste u objetivo. No añade pasos, posiciones de mando ni modelos de equipo."},
+  "knowledge.rcv-adjust-intro": {
+    "one": "{} consejo ordena un flujo de ajuste: qué mirar primero → qué hacer con señal débil → cómo elegir banda estrecha → cómo bloquear una interferencia fuerte. Cada tarjeta da primero el consejo completo y luego extrae de él la acción y su coste u objetivo. No añade pasos, posiciones de mando ni modelos de equipo.",
+    "other": "{} consejos ordenan un flujo de ajuste: qué mirar primero → qué hacer con señal débil → cómo elegir banda estrecha → cómo bloquear una interferencia fuerte. Cada tarjeta da primero el consejo completo y luego extrae de él la acción y su coste u objetivo. No añade pasos, posiciones de mando ni modelos de equipo."
+  },
   "knowledge.rcv-flow-aria": "Orden de escenarios de los ajustes de recepción",
   "knowledge.rcv-scene-always": "Recepción habitual",
   "knowledge.rcv-scene-cw": "CW / Datos",
@@ -4627,9 +4678,18 @@
   "knowledge.rcv-tip-key-goal": "Protege la entrada de la sobrecarga",
   "knowledge.rvw-kicker": "EQUIPAMIENTO / FICHA DE RESEÑA",
   "knowledge.rvw-title-en": "FICHA DE RESEÑA",
-  "knowledge.rvw-count-reviews": {"one": "{} reseña", "other": "{} reseñas"},
-  "knowledge.rvw-count-measured": {"one": "{} equipo medido", "other": "{} equipos medidos"},
-  "knowledge.rvw-count-unmeasured": {"one": "{} equipo no incluido", "other": "{} equipos no incluidos"},
+  "knowledge.rvw-count-reviews": {
+    "one": "{} reseña",
+    "other": "{} reseñas"
+  },
+  "knowledge.rvw-count-measured": {
+    "one": "{} equipo medido",
+    "other": "{} equipos medidos"
+  },
+  "knowledge.rvw-count-unmeasured": {
+    "one": "{} equipo no incluido",
+    "other": "{} equipos no incluidos"
+  },
   "knowledge.rvw-rules-aria": "Tres principios de estas reseñas",
   "knowledge.rvw-rule-conditions": "Condiciones primero",
   "knowledge.rvw-rule-conditions-note": "Con condiciones de prueba distintas, números e impresiones no son comparables",
@@ -4671,11 +4731,20 @@
   "knowledge.rvw-tag-not-measured": "NO MEDIDO AQUÍ",
   "knowledge.rvw-stamp": "SUBJECTIVE · no medido aquí",
   "knowledge.rvw-gloss-title": "02 GLOSARIO DE MÉTRICAS",
-  "knowledge.rvw-gloss-meta": {"one": "{} entrada · enlazada desde los nombres de métricas", "other": "{} entradas · enlazadas desde los nombres de métricas"},
-  "knowledge.rvw-gloss-intro": {"one": "{} entrada explica la métrica y cómo medirla en casa; haga clic en un nombre de métrica dentro de una sección medida para saltar aquí.", "other": "{} entradas explican las métricas y cómo medirlas en casa; haga clic en un nombre de métrica dentro de una sección medida para saltar aquí."},
+  "knowledge.rvw-gloss-meta": {
+    "one": "{} entrada · enlazada desde los nombres de métricas",
+    "other": "{} entradas · enlazadas desde los nombres de métricas"
+  },
+  "knowledge.rvw-gloss-intro": {
+    "one": "{} entrada explica la métrica y cómo medirla en casa; haga clic en un nombre de métrica dentro de una sección medida para saltar aquí.",
+    "other": "{} entradas explican las métricas y cómo medirlas en casa; haga clic en un nombre de métrica dentro de una sección medida para saltar aquí."
+  },
   "knowledge.gear-kicker": "EQUIPAMIENTO / ANÁLISIS DE EQUIPOS",
   "knowledge.gear-title-en": "RESEÑAS Y GUÍA DE COMPRA",
-  "knowledge.gear-count-models": {"one": "{} equipo", "other": "{} equipos"},
+  "knowledge.gear-count-models": {
+    "one": "{} equipo",
+    "other": "{} equipos"
+  },
   "knowledge.gear-count-categories": "{} categorías",
   "knowledge.gear-count-picks": "{} recomendaciones por uso",
   "knowledge.gear-count-rx": "{} equipos con datos de RX",
@@ -4734,7 +4803,10 @@
   "knowledge.gear-legend-own-note": "se superponen al anotarlas",
   "knowledge.gear-radar-aria": "Radar de seis ejes: {}; ejes: {}.",
   "knowledge.gear-score-list-aria": "Puntuaciones ponderadas",
-  "knowledge.gear-score-used": {"one": "{} eje contado", "other": "{} ejes contados"},
+  "knowledge.gear-score-used": {
+    "one": "{} eje contado",
+    "other": "{} ejes contados"
+  },
   "knowledge.gear-score-nomissing": "Faltan: ninguno",
   "knowledge.gear-score-formula": "Puntuación = ejes con datos, ponderados y normalizados, ×100. Con menos de dos ejes con datos se indica «evidencia insuficiente» en lugar de forzar una puntuación con un solo eje.",
   "knowledge.gear-table-aria": "Tabla comparativa de especificaciones",
@@ -4866,7 +4938,10 @@
   "knowledge.mw-readout-tips-sub": "Apuntado / Apertura / Potencia",
   "knowledge.mw-readout-strings-sub": "{} + {} + {} = {}",
   "knowledge.mw-bands-title": "01 Escalera de bandas / BAND LADDER",
-  "knowledge.mw-bands-meta": {"one": "Bandas de microondas · {} banda · longitud → frecuencia → uso", "other": "Bandas de microondas · {} bandas · longitud → frecuencia → uso"},
+  "knowledge.mw-bands-meta": {
+    "one": "Bandas de microondas · {} banda · longitud → frecuencia → uso",
+    "other": "Bandas de microondas · {} bandas · longitud → frecuencia → uso"
+  },
   "knowledge.mw-bands-intro": "De {} a {}: a menor longitud de onda, mayor frecuencia. Las tres bandas quedan cerca de {} / {} / {} GHz; la regla de frecuencia solo marca el orden y cada fila da el rango de frecuencia y el uso.",
   "knowledge.mw-axis-title": "FRECUENCIA",
   "knowledge.mw-axis-range": "{}–{} GHz · escala lineal · esquema",
@@ -4880,7 +4955,10 @@
   "knowledge.mw-chip-wide-band": "Gran ancho de banda",
   "knowledge.mw-chip-range-limited": "Alcance limitado",
   "knowledge.mw-chain-title": "02 Cadena de parabólica / DISH CHAIN",
-  "knowledge.mw-chain-meta": {"one": "Conceptos clave · {} elemento · parabólica → guía de ondas → apuntado", "other": "Conceptos clave · {} elementos · parabólica → guía de ondas → apuntado"},
+  "knowledge.mw-chain-meta": {
+    "one": "Conceptos clave · {} elemento · parabólica → guía de ondas → apuntado",
+    "other": "Conceptos clave · {} elementos · parabólica → guía de ondas → apuntado"
+  },
   "knowledge.mw-chain-intro": "Tres piezas forman un enlace de microondas: la parabólica enfoca las ondas en un haz estrecho, la guía de ondas conecta el equipo con la alimentación y el haz estrecho se apunta con precisión a la otra estación. La sección de la izquierda solo muestra dónde están estas tres piezas; las tres entradas de la derecha las explican una por una.",
   "knowledge.mw-screen-title": "SECCIÓN DEL ENLACE",
   "knowledge.mw-dish-aria": "Esquema de sección del enlace: la parabólica enfoca las ondas de la alimentación en un haz estrecho, la guía de ondas conecta el equipo con la alimentación y el haz apunta al punto de apuntado a la derecha; solo relaciones, sin lecturas de apertura, ganancia, potencia, distancia ni frecuencia.",
@@ -4893,7 +4971,10 @@
   "knowledge.mw-key-waveguide": "Pérdida alta · sustituye al coaxial",
   "knowledge.mw-key-aim": "Baliza · medidor de potencia",
   "knowledge.mw-tips-title": "03 Reglas de apertura / OPERATING",
-  "knowledge.mw-tips-meta": {"one": "Consejos de operación · {} elemento · orden / apertura / límites", "other": "Consejos de operación · {} elementos · orden / apertura / límites"},
+  "knowledge.mw-tips-meta": {
+    "one": "Consejos de operación · {} elemento · orden / apertura / límites",
+    "other": "Consejos de operación · {} elementos · orden / apertura / límites"
+  },
   "knowledge.mw-tips-intro": "Los tres consejos son independientes: el primero es el orden de apertura, el segundo elige la apertura según la distancia y el tercero marca el escenario de uso y los límites de seguridad.",
   "knowledge.mw-tip-title-aim": "Apuntar primero, luego transmitir",
   "knowledge.mw-tip-title-aperture": "Parabólica pequeña para corta distancia · mayor apertura para larga distancia",
@@ -4912,10 +4993,16 @@
   "knowledge.mob-readpath-concepts": "Los cuatro términos",
   "knowledge.mob-readpath-install": "Los cuatro puestos",
   "knowledge.mob-readpath-tips": "Las cuatro reglas",
-  "knowledge.mob-count-install": {"one": "{} punto de instalación", "other": "{} puntos de instalación"},
+  "knowledge.mob-count-install": {
+    "one": "{} punto de instalación",
+    "other": "{} puntos de instalación"
+  },
   "knowledge.mob-readout-install": "puntos de instalación",
   "knowledge.mob-readout-strings-sub": "{} × 2 + {} × 2 + {} = {}",
-  "knowledge.mob-concepts-meta": {"one": "{} elemento · C1–C4 posiciones en el vehículo", "other": "{} elementos · C1–C4 posiciones en el vehículo"},
+  "knowledge.mob-concepts-meta": {
+    "one": "{} elemento · C1–C4 posiciones en el vehículo",
+    "other": "{} elementos · C1–C4 posiciones en el vehículo"
+  },
   "knowledge.mob-concepts-intro": "Cada término ocupa una parte del vehículo: el equipo es la unidad principal en el habitáculo, la conexión directa a batería está en el frente, el ruido de encendido viene del vano motor y la masa de RF queda en la base de antena y la carrocería. C1–C4 corresponden a las marcas del mapa de instalación de arriba; la posición y la línea clave solo ayudan a ojear, y la descripción completa de cada concepto es la referencia. Esta página no traza esquemas de circuito ni da amperaje de fusible.",
   "knowledge.mob-station-in-car": "En el habitáculo",
   "knowledge.mob-station-front": "Frente",
@@ -4929,7 +5016,10 @@
   "knowledge.mob-key-ignition": "Filtro + blindaje",
   "knowledge.mob-key-rfground": "Mejor radiación · menos ruido",
   "knowledge.mob-install-title": "02 Puntos de instalación / INSTALL",
-  "knowledge.mob-install-meta": {"one": "{} elemento · P1–P4 cuatro puestos", "other": "{} elementos · P1–P4 cuatro puestos"},
+  "knowledge.mob-install-meta": {
+    "one": "{} elemento · P1–P4 cuatro puestos",
+    "other": "{} elementos · P1–P4 cuatro puestos"
+  },
   "knowledge.mob-install-intro": "Los cuatro puntos de instalación son cuatro puestos: la alimentación se toma directamente de la batería, la antena se coloca lo más cerca posible del centro del techo, la reducción de ruido trata a la vez el sistema de encendido y la corriente de modo común en la línea de alimentación, y la masa une de forma fiable la base de antena con el metal de la carrocería. P1–P4 corresponden a las marcas del mapa de instalación de arriba; el puesto, la línea clave y las etiquetas solo ayudan a ojear, y la descripción completa de cada punto es la referencia. En esta página no se da calibre de cable, amperaje de fusible, potencia, frecuencia ni modelo de radio.",
   "knowledge.mob-bay-power": "Frente · caja de batería",
   "knowledge.mob-bay-antenna": "Techo · centro",
@@ -4954,7 +5044,10 @@
   "knowledge.mob-chip-body-metal": "Metal de carrocería",
   "knowledge.mob-chip-reliable-bond": "Conexión firme",
   "knowledge.mob-chip-ground-braid": "Malla de masa",
-  "knowledge.mob-tips-meta": {"one": "{} elemento · conducción / propagación / seguridad / indicativo", "other": "{} elementos · conducción / propagación / seguridad / indicativo"},
+  "knowledge.mob-tips-meta": {
+    "one": "{} elemento · conducción / propagación / seguridad / indicativo",
+    "other": "{} elementos · conducción / propagación / seguridad / indicativo"
+  },
   "knowledge.mob-tips-intro": "Los cuatro puntos de operación cubren cuatro situaciones: en marcha, en movimiento, estacionado e indicativo. En marcha, la seguridad al conducir es lo primero; en movimiento, la fluctuación es un efecto de propagación; estacionado, manténgase lejos de zonas peligrosas; y el indicativo usa /M y /MM para señalar la condición móvil. El nombre corto y el escenario solo ayudan a ojear, y la descripción completa de cada punto es la referencia. Esta página no ofrece textos normativos, sugerencias de ruta ni planes de comunicación.",
   "knowledge.mob-tip-short-driving": "Conducir",
   "knowledge.mob-tip-short-flutter": "Fluctuación",
@@ -4976,16 +5069,28 @@
   "knowledge.mob-legend-aria": "Puestos de los cuatro puntos de instalación",
   "knowledge.rg-kicker": "OPERATING / RADIOGRAM",
   "knowledge.rg-title-en": "COMUNICACIONES DE EMERGENCIA / EMCOMM",
-  "knowledge.rg-count-formats": {"one": "{} formato", "other": "{} formatos"},
+  "knowledge.rg-count-formats": {
+    "one": "{} formato",
+    "other": "{} formatos"
+  },
   "knowledge.rg-count-preamble": "{} campos de preámbulo",
-  "knowledge.rg-count-precedence": {"one": "{} nivel de precedencia", "other": "{} niveles de precedencia"},
+  "knowledge.rg-count-precedence": {
+    "one": "{} nivel de precedencia",
+    "other": "{} niveles de precedencia"
+  },
   "knowledge.rg-count-hx": "{} HX",
   "knowledge.rg-count-ics": "{} campos ICS-213",
-  "knowledge.rg-count-tips": {"one": "{} regla de uso", "other": "{} reglas de uso"},
+  "knowledge.rg-count-tips": {
+    "one": "{} regla de uso",
+    "other": "{} reglas de uso"
+  },
   "knowledge.rg-scope-lead": "El NTS cursa tráfico de larga distancia por la red de radioaficionados; el ICS-213 es la comunicación escrita entre unidades en escena. Los dos formatos no son intercambiables. ¿Necesita rellenar y generar un mensaje?",
   "knowledge.rg-scope-link": "Generador de radiogramas",
   "knowledge.rg-scope-tail": " está en /tools#radiogram; esta página solo cubre formatos y lectura.",
-  "knowledge.rg-groups-count": {"one": "{} grupo de texto", "other": "{} grupos de texto"},
+  "knowledge.rg-groups-count": {
+    "one": "{} grupo de texto",
+    "other": "{} grupos de texto"
+  },
   "knowledge.rg-head-sample-note": "Preámbulo de ejemplo · {}",
   "knowledge.rg-index-label": "ÍNDICE",
   "knowledge.rg-index-nav": "Índice de NTS Radiogram / ICS-213",
@@ -4993,10 +5098,16 @@
   "knowledge.rg-index-nts": "Estructura NTS",
   "knowledge.rg-index-preamble": "Campos del preámbulo",
   "knowledge.rg-index-ics": "ICS-213",
-  "knowledge.rg-index-sections": {"one": "{} sección", "other": "{} secciones"},
+  "knowledge.rg-index-sections": {
+    "one": "{} sección",
+    "other": "{} secciones"
+  },
   "knowledge.rg-index-fields": "{} campos",
   "knowledge.rg-formats-title": "DOS FORMATOS",
-  "knowledge.rg-formats-meta": {"one": "{} formato · uno de red y otro escrito en escena", "other": "{} formatos · uno de red y otro escrito en escena"},
+  "knowledge.rg-formats-meta": {
+    "one": "{} formato · uno de red y otro escrito en escena",
+    "other": "{} formatos · uno de red y otro escrito en escena"
+  },
   "knowledge.rg-format-nts-tag": "ARRL · NTS",
   "knowledge.rg-format-ics-tag": "FEMA · ICS",
   "knowledge.rg-format-structure": "Estructura",
@@ -5022,9 +5133,15 @@
   "knowledge.rg-text-note": "La X representa un punto; cuenta como un grupo y no puede ser el último grupo del texto.",
   "knowledge.rg-check-kicker": "CONTEO (CHECK)",
   "knowledge.rg-check-eq": "{} + {} + {}",
-  "knowledge.rg-check-eq-words": {"one": "{} palabra", "other": "{} palabras"},
+  "knowledge.rg-check-eq-words": {
+    "one": "{} palabra",
+    "other": "{} palabras"
+  },
   "knowledge.rg-check-eq-punct": "{} X",
-  "knowledge.rg-check-eq-num": {"one": "{} grupo de dígitos", "other": "{} grupos de dígitos"},
+  "knowledge.rg-check-eq-num": {
+    "one": "{} grupo de dígitos",
+    "other": "{} grupos de dígitos"
+  },
   "knowledge.rg-rule-count-label": "Cómo contar",
   "knowledge.rg-rule-count-text": "Palabra de letras, grupo de dígitos, grupo mixto y signo de puntuación aislado cuentan 1 cada uno.",
   "knowledge.rg-rule-where-label": "Dónde contar",
@@ -5048,41 +5165,74 @@
   "knowledge.rg-prio-rank-w": "Tercero",
   "knowledge.rg-prio-rank-r": "El más bajo",
   "knowledge.rg-hx-title": "INSTRUCCIONES DE MANEJO",
-  "knowledge.rg-hx-meta": {"one": "{} entrada · opcional · entre la precedencia y la estación", "other": "{} entradas · opcional · entre la precedencia y la estación"},
+  "knowledge.rg-hx-meta": {
+    "one": "{} entrada · opcional · entre la precedencia y la estación",
+    "other": "{} entradas · opcional · entre la precedencia y la estación"
+  },
   "knowledge.rg-ics-title": "FORMULARIO ICS",
-  "knowledge.rg-ics-meta": {"one": "{} campo · nombre del incidente opcional", "other": "{} campos · nombre del incidente opcional"},
+  "knowledge.rg-ics-meta": {
+    "one": "{} campo · nombre del incidente opcional",
+    "other": "{} campos · nombre del incidente opcional"
+  },
   "knowledge.rg-ics-sheet-kicker": "FEMA · ICS-213",
   "knowledge.rg-ics-sheet-title": "MENSAJE GENERAL",
   "knowledge.rg-ics-sheet-count": "{} CAMPOS",
-  "knowledge.rg-ics-grid-aria": {"one": "{} campo de ICS-213", "other": "{} campos de ICS-213"},
+  "knowledge.rg-ics-grid-aria": {
+    "one": "{} campo de ICS-213",
+    "other": "{} campos de ICS-213"
+  },
   "knowledge.rg-ics-exit-link": "Abrir el generador de radiogramas",
   "knowledge.rg-ics-exit-note": "/tools#radiogram · generar, validar y copiar están en esa página",
-  "knowledge.rg-sample-groups": {"one": "Muestra ({} grupo)", "other": "Muestra ({} grupos)"},
+  "knowledge.rg-sample-groups": {
+    "one": "Muestra ({} grupo)",
+    "other": "Muestra ({} grupos)"
+  },
   "knowledge.op-kicker": "OPERACIÓN / HOJA DE RUTA QSO",
   "knowledge.op-title-en": "PRÁCTICA DE QSO",
-  "knowledge.op-count-processes": {"one": "{} etapa", "other": "{} etapas"},
+  "knowledge.op-count-processes": {
+    "one": "{} etapa",
+    "other": "{} etapas"
+  },
   "knowledge.op-intro": "Las cinco etapas de un contacto en una sola hoja de ruta: primero complete los cuatro pulsos, después anote el contacto en el registro y rellene la tarjeta QSL; el repetidor y la puesta a tierra son las dos bases que hay que respetar antes y después de salir al aire.",
   "knowledge.op-scope": "Solo consulta · sin búsqueda de indicativos, registro de contactos, envío de QSL ni cálculo de parámetros de repetidor.",
-  "knowledge.op-run-title": {"one": "HOJA DE RUTA / {} etapa", "other": "HOJA DE RUTA / {} etapas"},
-  "knowledge.op-run-aria": {"one": "Hoja de ruta de la operación: {} etapa y su alcance", "other": "Hoja de ruta de la operación: {} etapas y su alcance"},
+  "knowledge.op-run-title": {
+    "one": "HOJA DE RUTA / {} etapa",
+    "other": "HOJA DE RUTA / {} etapas"
+  },
+  "knowledge.op-run-aria": {
+    "one": "Hoja de ruta de la operación: {} etapa y su alcance",
+    "other": "Hoja de ruta de la operación: {} etapas y su alcance"
+  },
   "knowledge.op-run-sequence": "Secuencia de contacto",
   "knowledge.op-run-ground": "Tierra y rayos",
   "knowledge.op-run-count-beats": "{} pulsos",
   "knowledge.op-run-count-log": "{} campos",
   "knowledge.op-run-count-qsl": "{} bloques",
-  "knowledge.op-run-quiz-count": {"one": "{} pregunta de autoevaluación", "other": "{} preguntas de autoevaluación"},
+  "knowledge.op-run-quiz-count": {
+    "one": "{} pregunta de autoevaluación",
+    "other": "{} preguntas de autoevaluación"
+  },
   "knowledge.op-seq-title": "01 SECUENCIA DE CONTACTO",
-  "knowledge.op-seq-meta": {"one": "{} pulso · un contacto completo", "other": "{} pulsos · un contacto completo"},
+  "knowledge.op-seq-meta": {
+    "one": "{} pulso · un contacto completo",
+    "other": "{} pulsos · un contacto completo"
+  },
   "knowledge.op-seq-intro": "Léalo en el orden de un contacto: primero la llamada, luego la respuesta con informe de señal, un intercambio breve de información y al final 73 para volver a escuchar. Los cuatro pulsos siguen un orden y no marcan duración.",
   "knowledge.op-log-title": "02 REGISTRO DE CONTACTOS QSO",
   "knowledge.op-log-intro": "El registro debe permitir reconstruir el contacto: anote fecha y hora en UTC, indique el modo (CW / SSB / FM / FT8) y deje las observaciones para QTH, equipo y nombre de la otra estación. Los siete campos están abajo.",
   "knowledge.op-log-sheet-title": "REGISTRO QSO",
   "knowledge.op-qsl-title": "03 TARJETA QSL",
-  "knowledge.op-qsl-meta": {"one": "{} bloque · una cara de tarjeta", "other": "{} bloques · una cara de tarjeta"},
+  "knowledge.op-qsl-meta": {
+    "one": "{} bloque · una cara de tarjeta",
+    "other": "{} bloques · una cara de tarjeta"
+  },
   "knowledge.op-qsl-intro": "La tarjeta QSL es la confirmación escrita tras un contacto: debe mostrar ambos indicativos, la fecha, hora, frecuencia, modo e informe de señal, y reservar espacio para los datos de ambas partes y la firma.",
   "knowledge.op-qsl-kicker": "QSL / CONFIRMACIÓN DE CONTACTO",
   "knowledge.op-rpt-title": "04 REPETIDOR",
-  "knowledge.op-rpt-meta": {"one": "{} punto · desviación · subtono · orden · salto", "other": "{} puntos · desviación · subtono · orden · salto"},
+  "knowledge.op-rpt-meta": {
+    "one": "{} punto · desviación · subtono · orden · salto",
+    "other": "{} puntos · desviación · subtono · orden · salto"
+  },
   "knowledge.op-rpt-intro": "El repetidor separa subida y bajada: usted transmite en la subida y escucha en la bajada, y la diferencia entre ambas es la desviación. La mayoría también necesita un subtono para abrirse.",
   "knowledge.op-duplex-aria": "Esquema de subida y bajada de un repetidor: su equipo transmite al repetidor por la subida y el repetidor devuelve la señal a su recepción por la bajada; la subida es la frecuencia de transmisión y la bajada la de recepción, y su diferencia es la desviación; la mayoría de repetidores necesita un subtono (CTCSS) para abrirse. El esquema no indica frecuencias concretas.",
   "knowledge.op-duplex-rig": "Su equipo",
@@ -5093,7 +5243,10 @@
   "knowledge.op-rpt-short-offset": "Separación",
   "knowledge.op-rpt-short-callsign": "Indicativo primero",
   "knowledge.op-gnd-title": "05 TIERRA Y RAYOS",
-  "knowledge.op-gnd-meta": {"one": "{} punto · base de seguridad de la estación", "other": "{} puntos · base de seguridad de la estación"},
+  "knowledge.op-gnd-meta": {
+    "one": "{} punto · base de seguridad de la estación",
+    "other": "{} puntos · base de seguridad de la estación"
+  },
   "knowledge.op-gnd-intro": "Las cuatro notas forman cuatro comprobaciones: tierra, pararrayos, rayos y líneas eléctricas; la de rayos se marca en rojo porque es una condición de parada, no una opción.",
   "knowledge.op-gnd-name-ground": "Tierra",
   "knowledge.op-gnd-name-arrester": "Pararrayos",
@@ -5119,11 +5272,17 @@
   "knowledge.so-readout-etiquette": "Etiqueta del QSO",
   "knowledge.so-readout-etiquette-sub": "Tres datos / Ceder / Dúplex / Polarización",
   "knowledge.so-readout-strings": "Elementos de texto",
-  "knowledge.so-steps-meta": {"one": "{} paso × 2 campos · preparación → AOS → QSO → LOS", "other": "{} pasos × 2 campos · preparación → AOS → QSO → LOS"},
+  "knowledge.so-steps-meta": {
+    "one": "{} paso × 2 campos · preparación → AOS → QSO → LOS",
+    "other": "{} pasos × 2 campos · preparación → AOS → QSO → LOS"
+  },
   "knowledge.so-steps-intro": "Los seis pulsos forman una línea de tiempo: 01 se hace antes del paso, 02–03 se capturan en el AOS, 04–05 se intercambian cerca del punto más alto y 06 cede el canal antes del LOS. Las fases solo indican el orden de lectura, no momentos reales.",
   "knowledge.so-phasebar-aria": "Fases de los seis pulsos: preparación / captura / QSO / cierre",
   "knowledge.so-steps-aria": "Pasos del QSO en seis pulsos",
-  "knowledge.so-invert-meta": {"one": "{} regla × 2 campos · V/u · U/v · inversión de banda lateral / frecuencia", "other": "{} reglas × 2 campos · V/u · U/v · inversión de banda lateral / frecuencia"},
+  "knowledge.so-invert-meta": {
+    "one": "{} regla × 2 campos · V/u · U/v · inversión de banda lateral / frecuencia",
+    "other": "{} reglas × 2 campos · V/u · U/v · inversión de banda lateral / frecuencia"
+  },
   "knowledge.so-invert-intro": "Las dos primeras de las cinco son modos; las tres últimas son tres caras de la misma regla: banda lateral opuesta (USB → LSB), frecuencia espejo (alto ↔ bajo) y repetición transparente (te oyes a ti mismo).",
   "knowledge.so-mirror-title": "Relación de inversión / MIRROR",
   "knowledge.so-mirror-route": "UPLINK USB → DOWNLINK LSB",
@@ -5133,7 +5292,10 @@
   "knowledge.so-mirror-legend-mirror": "Espejo · alto ↔ bajo",
   "knowledge.so-mirror-legend-rx": "Bajada · LSB",
   "knowledge.so-mirror-note": "Solo dibuja la relación espejo entre banda lateral y frecuencia; no indica frecuencia concreta, número de satélite ni lectura de sintonía.",
-  "knowledge.so-doppler-meta": {"one": "{} punto · AOS / TCA / LOS + sentido", "other": "{} puntos · AOS / TCA / LOS + sentido"},
+  "knowledge.so-doppler-meta": {
+    "one": "{} punto · AOS / TCA / LOS + sentido",
+    "other": "{} puntos · AOS / TCA / LOS + sentido"
+  },
   "knowledge.so-doppler-intro": "El Doppler es una curva temporal de alto a bajo: sube en el AOS, se anula en el TCA y baja en el LOS; FM solo necesita ±3–5 kHz, mientras que los transpondedores lineales deben seguir subida y bajada todo el paso, y su compensación va en sentidos opuestos.",
   "knowledge.so-scope-title": "Pantalla de sentido / SHIFT",
   "knowledge.so-scope-tag": "DIRECTION ONLY",
@@ -5143,7 +5305,10 @@
   "knowledge.so-dop-note-tca": "Cero · nominal",
   "knowledge.so-dop-note-los": "Bajo · ajustar abajo",
   "knowledge.so-doppler-notes-aria": "Lectura Doppler en los tres puntos: alto · ajustar arriba, cero · nominal, bajo · ajustar abajo",
-  "knowledge.so-etiquette-meta": {"one": "{} punto · solo tres datos / ceder a estaciones débiles / dúplex completo / apuntar y polarización", "other": "{} puntos · solo tres datos / ceder a estaciones débiles / dúplex completo / apuntar y polarización"},
+  "knowledge.so-etiquette-meta": {
+    "one": "{} punto · solo tres datos / ceder a estaciones débiles / dúplex completo / apuntar y polarización",
+    "other": "{} puntos · solo tres datos / ceder a estaciones débiles / dúplex completo / apuntar y polarización"
+  },
   "knowledge.so-etiquette-intro": "Las cuatro reglas cubren contenido, prioridad, dúplex y antena: da solo tres datos, cede el paso a estaciones débiles, usa dúplex completo si puedes y apunta una Yagi al satélite con la polarización adecuada.",
   "knowledge.so-dop-1-title": "Acercamiento · alto",
   "knowledge.so-dop-2-title": "Punto más alto · cero",
@@ -5241,7 +5406,10 @@
   "knowledge.ct-row-aria-past": "{} ya ha comenzado",
   "knowledge.ct-roster-meta": "{} concursos · por trimestre de la próxima edición",
   "knowledge.ct-quarter-months": "Meses {}–{}",
-  "knowledge.ct-quarter-count": {"one": "{} concurso", "other": "{} concursos"},
+  "knowledge.ct-quarter-count": {
+    "one": "{} concurso",
+    "other": "{} concursos"
+  },
   "knowledge.ct-card-month": "Mes {}",
   "knowledge.ct-roster-foot": "Los trimestres solo agrupan por el mes de la próxima edición: Q1 ene–mar, Q2 abr–jun, Q3 jul–sep, Q4 oct–dic. La barra de 12 celdas solo marca los meses de inicio: naranja es el mes de inicio del próximo concurso y azul el resto de meses de inicio del concurso; no representa duración.",
   "knowledge.ct-notes-foot": "Las etiquetas son solo índices; el texto completo es la referencia.",
@@ -5541,8 +5709,14 @@
   "knowledge.dxp-split-mark-no": "✕ No llames aquí",
   "knowledge.dxp-split-mark-yes": "✓ Llama solo aquí",
   "knowledge.dxp-split-note": "Solo muestra los dos carriles —transmisión de la expedición y recepción designada—; consulta el anuncio de la expedición para frecuencias, desplazamientos y modos concretos.",
-  "knowledge.dxp-readout-unit-tips": {"one": "paso", "other": "pasos"},
-  "knowledge.dxp-readout-unit-search": {"one": "coincidencia", "other": "coincidencias"},
+  "knowledge.dxp-readout-unit-tips": {
+    "one": "paso",
+    "other": "pasos"
+  },
+  "knowledge.dxp-readout-unit-search": {
+    "one": "coincidencia",
+    "other": "coincidencias"
+  },
   "knowledge.rare-kicker": "DXCC / MOST WANTED",
   "knowledge.rare-title-en": "RARITY BOARD",
   "knowledge.rare-count-entities": "{} entidades integradas",
@@ -5600,7 +5774,10 @@
   "knowledge.rare-notes-foot": "Los números solo indican el orden de lectura, no prioridad.",
   "knowledge.qrp-kicker": "REFERENCE / QRP OPERATING",
   "knowledge.qrp-title-mod": "BAJA POTENCIA / QRP",
-  "knowledge.qrp-count-rigs": {"one": "{} equipo", "other": "{} equipos"},
+  "knowledge.qrp-count-rigs": {
+    "one": "{} equipo",
+    "other": "{} equipos"
+  },
   "knowledge.qrp-scope": "Gasta tus cinco vatios en propagación: primero consulta los niveles de potencia, luego elige propagación y frecuencias de llamada, y al final monta la estación y sal al aire. El procedimiento de contacto está en {}, las cumbres portátiles en {}, las especificaciones de equipos en {}; esta página solo recoge la filosofía QRP, el equipo y los hábitos en el aire.",
   "knowledge.qrp-crest-aria": "Extracto de niveles de potencia QRP",
   "knowledge.qrp-crest-head": "POTENCIA / NIVELES",
@@ -5610,7 +5787,10 @@
   "knowledge.qrp-crest-derate": "equipos atenuados",
   "knowledge.qrp-crest-note": "Extracto de niveles · no medido · no lineal",
   "knowledge.qrp-power-title": "01 POTENCIA Y ACTITUD",
-  "knowledge.qrp-power-meta": {"one": "{} nivel · {} conceptos", "other": "{} niveles · {} conceptos"},
+  "knowledge.qrp-power-meta": {
+    "one": "{} nivel · {} conceptos",
+    "other": "{} niveles · {} conceptos"
+  },
   "knowledge.qrp-ladder-aria": "Cuatro niveles de potencia",
   "knowledge.qrp-tier-qrpp-name": "QRPp",
   "knowledge.qrp-tier-cw-name": "QRP · CW",
@@ -5621,14 +5801,20 @@
   "knowledge.qrp-tier-derate-note": "p. ej. G90",
   "knowledge.qrp-power-foot": "Los cuatro niveles solo van de menor a mayor potencia: no son una escala lineal, ni potencia medida, ni una potencia de emisión recomendada.",
   "knowledge.qrp-prop-title": "02 BANDAS Y MODOS",
-  "knowledge.qrp-prop-meta": {"one": "{} concepto · modos / frecuencias", "other": "{} conceptos · modos / frecuencias"},
+  "knowledge.qrp-prop-meta": {
+    "one": "{} concepto · modos / frecuencias",
+    "other": "{} conceptos · modos / frecuencias"
+  },
   "knowledge.qrp-prop-lead": "El alcance QRP no depende de los vatios: un camino es dejar que los modos de señal débil metan el mensaje en el ruido y el otro es buscar los puntos de llamada QRP en el extremo bajo de cada banda. Ambos se listan abajo.",
   "knowledge.qrp-modes-aria": "Ejemplos de modos de señal débil",
   "knowledge.qrp-spots-aria": "Frecuencias de llamada QRP",
   "knowledge.qrp-plate-label": "Frecuencia de llamada",
   "knowledge.qrp-prop-foot": "Las placas de frecuencia solo repiten las frecuencias de llamada; no son un plan de bandas ni una predicción de propagación en vivo; consulta /bandplan para el reparto completo.",
   "knowledge.qrp-kit-title": "03 EQUIPO DE ESTACIÓN",
-  "knowledge.qrp-kit-meta": {"one": "{} equipo · transceptor / kit / antena / alimentación", "other": "{} equipos · transceptor / kit / antena / alimentación"},
+  "knowledge.qrp-kit-meta": {
+    "one": "{} equipo · transceptor / kit / antena / alimentación",
+    "other": "{} equipos · transceptor / kit / antena / alimentación"
+  },
   "knowledge.qrp-kit-aria": "Equipo de estación QRP",
   "knowledge.qrp-key-battery": "Batería integrada",
   "knowledge.qrp-key-derate": "Potencia ajustable",
@@ -5640,16 +5826,28 @@
   "knowledge.qrp-key-efficiency": "Eficiencia > potencia",
   "knowledge.qrp-kit-foot": "Las etiquetas se toman de las notas solo para hojear; no son una lista de compra ni una clasificación de equipos.",
   "knowledge.qrp-tips-title": "04 EN EL AIRE",
-  "knowledge.qrp-tips-meta": {"one": "{} pauta · propagación / modo / informe / concursos", "other": "{} pautas · propagación / modo / informe / concursos"},
+  "knowledge.qrp-tips-meta": {
+    "one": "{} pauta · propagación / modo / informe / concursos",
+    "other": "{} pautas · propagación / modo / informe / concursos"
+  },
   "knowledge.qrp-tag-report": "Informa potencia",
   "knowledge.qrp-tag-awards": "Concursos",
   "knowledge.qrp-tips-foot": "El punto 01 es la regla general; 02–04 son paralelos, no pasos en orden.",
   "knowledge.eqsl-kicker": "OPERATING / QSL CONFIRMATION",
   "knowledge.eqsl-sub": "CONFIRMATION DESK · Reúne los canales de confirmación, el ciclo de subida a LoTW y las lecturas de Station Location en una misma mesa.",
   "knowledge.eqsl-scope": "SCOPE: esta página solo trata los canales de confirmación y el ciclo de LoTW: no firma por ti, no sube archivos y no exporta aquí. La exportación y la escritura de vuelta se hacen en la página del diario de contactos; la firma y la subida se hacen en TQSL en tu propio equipo.",
-  "knowledge.eqsl-count-services": {"one": "{} servicio", "other": "{} servicios"},
-  "knowledge.eqsl-count-steps": {"one": "{} paso", "other": "{} pasos"},
-  "knowledge.eqsl-count-notes": {"one": "{} nota", "other": "{} notas"},
+  "knowledge.eqsl-count-services": {
+    "one": "{} servicio",
+    "other": "{} servicios"
+  },
+  "knowledge.eqsl-count-steps": {
+    "one": "{} paso",
+    "other": "{} pasos"
+  },
+  "knowledge.eqsl-count-notes": {
+    "one": "{} nota",
+    "other": "{} notas"
+  },
   "knowledge.eqsl-readout-services": "Servicios de confirmación",
   "knowledge.eqsl-readout-steps": "Subida a LoTW",
   "knowledge.eqsl-readout-fields": "Station Location",
@@ -5659,7 +5857,10 @@
   "knowledge.eqsl-readout-fields-unit": "campos · iguales a MY_*",
   "knowledge.eqsl-readout-notes-unit": "notas · {} + {}",
   "knowledge.eqsl-services-title": "01 CLASIFICACIÓN DE SERVICIOS",
-  "knowledge.eqsl-services-meta": {"one": "{} plataforma · tipo / descripción / papel en esta página", "other": "{} plataformas · tipo / descripción / papel en esta página"},
+  "knowledge.eqsl-services-meta": {
+    "one": "{} plataforma · tipo / descripción / papel en esta página",
+    "other": "{} plataformas · tipo / descripción / papel en esta página"
+  },
   "knowledge.eqsl-services-foot": "Las cuatro filas solo describen la identidad de cada canal: no hay ranking ni comparación de velocidad de confirmación; las tarjetas de papel y OQRS están en el diseñador de tarjetas QSL y en los premios DX.",
   "knowledge.eqsl-tag-lotw": "Ruta principal de premios",
   "knowledge.eqsl-tag-eqsl": "Intercambio de tarjetas",
@@ -5683,7 +5884,10 @@
   "knowledge.eqsl-empty": "Los datos de estación están incompletos: falta el indicativo o la cuadrícula, o el prefijo no tiene entidad, así que las zonas quedan en blanco, sin adivinar.",
   "knowledge.eqsl-from-entity": "Deducido de la entidad",
   "knowledge.eqsl-ledger-title": "04 REGISTRO",
-  "knowledge.eqsl-ledger-meta": {"one": "{} límite de LoTW + {} notas", "other": "{} límites de LoTW + {} notas"},
+  "knowledge.eqsl-ledger-meta": {
+    "one": "{} límite de LoTW + {} notas",
+    "other": "{} límites de LoTW + {} notas"
+  },
   "knowledge.eqsl-ledger-a": "A · Límites y trampas de LoTW",
   "knowledge.eqsl-ledger-b": "B · Notas clave",
   "knowledge.eqsl-ledger-foot": "El número 01–08 solo indica el orden de lectura; las columnas A y B son grupos separados.",
@@ -5701,13 +5905,28 @@
   "knowledge.qslc-required-title": "02 · IMPRESCINDIBLES",
   "knowledge.qslc-required-foot": "Al pasar sobre una fila, la zona correspondiente de la tarjeta se marca con un contorno.",
   "knowledge.qslc-passes-title": "03 · CUATRO CONTROLES",
-  "knowledge.qslc-passes-meta": {"one": "{}–{} · {} consejo", "other": "{}–{} · {} consejos"},
+  "knowledge.qslc-passes-meta": {
+    "one": "{}–{} · {} consejo",
+    "other": "{}–{} · {} consejos"
+  },
   "knowledge.qslc-passes-note": "Primero que se lea de un vistazo, luego el diseño visual y, al final, el papel y la impresión.",
   "knowledge.qslc-passes-foot": "Los cuatro consejos siguen lectura → diseño → relleno → impresión.",
-  "knowledge.qslc-count-required": {"one": "{} imprescindible", "other": "{} imprescindibles"},
-  "knowledge.qslc-count-tips": {"one": "{} consejo", "other": "{} consejos"},
-  "knowledge.qslc-count-total": {"one": "{} elemento de prueba", "other": "{} elementos de prueba"},
-  "knowledge.qslc-zone-count": {"one": "{} zona", "other": "{} zonas"},
+  "knowledge.qslc-count-required": {
+    "one": "{} imprescindible",
+    "other": "{} imprescindibles"
+  },
+  "knowledge.qslc-count-tips": {
+    "one": "{} consejo",
+    "other": "{} consejos"
+  },
+  "knowledge.qslc-count-total": {
+    "one": "{} elemento de prueba",
+    "other": "{} elementos de prueba"
+  },
+  "knowledge.qslc-zone-count": {
+    "one": "{} zona",
+    "other": "{} zonas"
+  },
   "knowledge.qslc-field-sign": "Confirmación con firma",
   "knowledge.qslc-pass-read": "Leer",
   "knowledge.qslc-pass-art": "Diseño",
@@ -5786,23 +6005,34 @@
   "knowledge.ardf-ellipse-axis": "eje mayor {}°",
   "knowledge.ardf-result-note": "Los resultados se calculan localmente · no se suben ni se guardan.",
   "knowledge.ardf-plot-note": "Esquema · elipse ampliada",
-  "knowledge.ardf-plot-aria": "Esquema: {} líneas de demora van desde las estaciones a un mismo cruce, rodeado por una elipse de error del 95 % ampliada"
-,
+  "knowledge.ardf-plot-aria": "Esquema: {} líneas de demora van desde las estaciones a un mismo cruce, rodeado por una elipse de error del 95 % ampliada",
   "knowledge.emcomm-kicker": "REFERENCE / EMERGENCY COMMS",
   "knowledge.emcomm-title-mod": "EMERGENCIA / EMCOMM",
-  "knowledge.emcomm-count-freqs": {"one": "{} frecuencia", "other": "{} frecuencias"},
-  "knowledge.emcomm-count-rules": {"one": "{} norma", "other": "{} normas"},
+  "knowledge.emcomm-count-freqs": {
+    "one": "{} frecuencia",
+    "other": "{} frecuencias"
+  },
+  "knowledge.emcomm-count-rules": {
+    "one": "{} norma",
+    "other": "{} normas"
+  },
   "knowledge.emcomm-scope": "Esta página solo recoge organizaciones y conceptos, nodos de campo, frecuencias de emergencia y normas de guardia; los detalles del formato del mensaje están en {}, el montaje portátil en {}.",
   "knowledge.emcomm-link-nts": "radiograma NTS",
   "knowledge.emcomm-link-portable": "SOTA / POTA",
   "knowledge.emcomm-crest-aria": "Mesa de guardia de comunicaciones de emergencia: escuche primero",
   "knowledge.emcomm-crest-head": "WATCH DESK / GUARDIA",
   "knowledge.emcomm-crest-orgs": "organizaciones y conceptos",
-  "knowledge.emcomm-crest-band-freqs": {"one": "bandas · {} frecuencia", "other": "bandas · {} frecuencias"},
+  "knowledge.emcomm-crest-band-freqs": {
+    "one": "bandas · {} frecuencia",
+    "other": "bandas · {} frecuencias"
+  },
   "knowledge.emcomm-crest-rules": "normas de guardia",
   "knowledge.emcomm-crest-note": "Corresponde a la norma 1 · consulta de solo lectura",
   "knowledge.emcomm-orgs-title": "01 QUIÉN ES QUIÉN",
-  "knowledge.emcomm-orgs-meta": {"one": "{} entrada · dos organizaciones de EE. UU. + un término general", "other": "{} entradas · dos organizaciones de EE. UU. + un término general"},
+  "knowledge.emcomm-orgs-meta": {
+    "one": "{} entrada · dos organizaciones de EE. UU. + un término general",
+    "other": "{} entradas · dos organizaciones de EE. UU. + un término general"
+  },
   "knowledge.emcomm-orgs-lead": "ARES y RACES son dos organizaciones de EE. UU.; EmComm es el término general para este tipo de apoyo de comunicaciones. Las tres son paralelas y no implican dependencia.",
   "knowledge.emcomm-orgs-aria": "Tres organizaciones y conceptos",
   "knowledge.emcomm-orgs-foot": "Las etiquetas son solo para lectura rápida y no implican tamaño, jerarquía ni dependencia.",
@@ -5810,8 +6040,14 @@
   "knowledge.emcomm-scope-races": "EE. UU. · emergencia civil",
   "knowledge.emcomm-scope-generic": "Término general",
   "knowledge.emcomm-field-title": "02 NODOS Y TRÁFICO",
-  "knowledge.emcomm-count-nodes": {"one": "{} nodo", "other": "{} nodos"},
-  "knowledge.emcomm-count-traffic": {"one": "{} tipo de mensaje", "other": "{} tipos de mensaje"},
+  "knowledge.emcomm-count-nodes": {
+    "one": "{} nodo",
+    "other": "{} nodos"
+  },
+  "knowledge.emcomm-count-traffic": {
+    "one": "{} tipo de mensaje",
+    "other": "{} tipos de mensaje"
+  },
   "knowledge.emcomm-field-lead": "Sobre el terreno, las estaciones y los repetidores sostienen las comunicaciones y el reenvío estructurado depende del radiograma. Las tres cumplen tres papeles y no implican topología, distancia ni procedimiento.",
   "knowledge.emcomm-key-sitelink": "Zona del desastre ↔ centro de mando",
   "knowledge.emcomm-key-battery": "Alimentación por batería",
@@ -5833,14 +6069,23 @@
   "knowledge.emcomm-freq-scope": "China",
   "knowledge.emcomm-caveat-title": "Se atiene a lo que publique la autoridad competente",
   "knowledge.emcomm-caveat-text": "Estas frecuencias llevan esta salvedad; la lista es una selección de uso habitual, no un plan de bandas completo.",
-  "knowledge.emcomm-band-aria": {"one": "frecuencia de {}", "other": "frecuencias de {}"},
+  "knowledge.emcomm-band-aria": {
+    "one": "frecuencia de {}",
+    "other": "frecuencias de {}"
+  },
   "knowledge.emcomm-plates-aria": "Lista de frecuencias {}",
   "knowledge.emcomm-use-calling": "De uso habitual para llamadas de emergencia",
   "knowledge.emcomm-use-traffic": "De uso habitual para tráfico de emergencia",
-  "knowledge.emcomm-count-values": {"one": "{} valor de frecuencia", "other": "{} valores de frecuencia"},
+  "knowledge.emcomm-count-values": {
+    "one": "{} valor de frecuencia",
+    "other": "{} valores de frecuencia"
+  },
   "knowledge.emcomm-freq-foot": "Las entradas de VHF y UHF no indican modo; HF indica LSB. 7.050 y 7.060 comparten una nota, así que son {} y {}; se atiene a lo que publique la autoridad competente; el plan completo está en /bandplan.",
   "knowledge.emcomm-rules-title": "04 NORMAS DE GUARDIA",
-  "knowledge.emcomm-rules-meta": {"one": "{} norma · primera general, cuatro de guardia", "other": "{} normas · primera general, cuatro de guardia"},
+  "knowledge.emcomm-rules-meta": {
+    "one": "{} norma · primera general, cuatro de guardia",
+    "other": "{} normas · primera general, cuatro de guardia"
+  },
   "knowledge.emcomm-rule-lead-title": "Mando unificado, escuche primero",
   "knowledge.emcomm-tag-command": "General",
   "knowledge.emcomm-tag-drill": "Simulacro",
@@ -5849,8 +6094,14 @@
   "knowledge.emcomm-rules-foot": "La norma 1 es la general; 02–05 son paralelas y no implican un procedimiento ni un orden de prioridad sobre el terreno.",
   "knowledge.wlk-kicker": "OPERATING / WINLINK",
   "knowledge.wlk-title-mod": "CORREO RADIO VÍA PASARELA RMS",
-  "knowledge.wlk-count-modes": {"one": "{} tipo de modulación", "other": "{} tipos de modulación"},
-  "knowledge.wlk-count-chain": {"one": "{} nodo de enlace", "other": "{} nodos de enlace"},
+  "knowledge.wlk-count-modes": {
+    "one": "{} tipo de modulación",
+    "other": "{} tipos de modulación"
+  },
+  "knowledge.wlk-count-chain": {
+    "one": "{} nodo de enlace",
+    "other": "{} nodos de enlace"
+  },
   "knowledge.wlk-scope": "Del equipo a Internet: primero el sistema y la pasarela, después los tipos de modulación y los dos mecanismos de fiabilidad ARQ / FEC, y al final los consejos de emergencia. {} Operación de Winlink Express, listas de pasarelas RMS, registro de cuentas o planificación de frecuencias; esta página es solo una consulta rápida de sistema, módems y consejos.",
   "knowledge.wlk-scope-not": "No se cubre:",
   "knowledge.wlk-slip-head": "HOJA DE ENCAMINAMIENTO",
@@ -5951,11 +6202,26 @@
   "knowledge.wlk-slip-aria-prefix": "Hoja de encaminamiento: ",
   "knowledge.ev-kicker": "OPERACIÓN / ANUARIO ANUAL",
   "knowledge.ev-title-en": "CALENDARIO DE EVENTOS",
-  "knowledge.ev-count-events": {"one": "{} evento", "other": "{} eventos"},
-  "knowledge.ev-count-kinds": {"one": "{} tipo", "other": "{} tipos"},
-  "knowledge.ev-count-months": {"one": "{} mes con eventos", "other": "{} meses con eventos"},
-  "knowledge.ev-count-blank-months": {"one": "{} mes vacío", "other": "{} meses vacíos"},
-  "knowledge.ev-count-follow": {"one": "{} enlace de seguimiento", "other": "{} enlaces de seguimiento"},
+  "knowledge.ev-count-events": {
+    "one": "{} evento",
+    "other": "{} eventos"
+  },
+  "knowledge.ev-count-kinds": {
+    "one": "{} tipo",
+    "other": "{} tipos"
+  },
+  "knowledge.ev-count-months": {
+    "one": "{} mes con eventos",
+    "other": "{} meses con eventos"
+  },
+  "knowledge.ev-count-blank-months": {
+    "one": "{} mes vacío",
+    "other": "{} meses vacíos"
+  },
+  "knowledge.ev-count-follow": {
+    "one": "{} enlace de seguimiento",
+    "other": "{} enlaces de seguimiento"
+  },
   "knowledge.ev-scope": "Solo consulta rápida: enumera los eventos del año por próxima fecha de inicio y las lluvias de meteoros activas ahora o con pico en {} días. Los concursos, las cuentas atrás, las expediciones DX, las islas, la montaña y los parques, y la rareza están en /contest-calendar, /countdown, /dxpedition, /iota, /portable y /most-wanted.",
   "knowledge.ev-read-1": "Carril anual",
   "knowledge.ev-read-2": "Lee el registro",
@@ -5987,9 +6253,18 @@
   "knowledge.ev-short-jota": "JOTA",
   "knowledge.ev-ledger-title": "02 REGISTRO DE EVENTOS",
   "knowledge.ev-ledger-intro": "Cada evento muestra fecha, nombre, categoría, duración, lugar y descripción; los que tienen web enlazan directamente con la página del organizador.",
-  "knowledge.ev-event-count": {"one": "{} evento", "other": "{} eventos"},
-  "knowledge.ev-source-count": {"one": "{} web", "other": "{} webs"},
-  "knowledge.ev-remind-count": {"one": "{} recordatorio", "other": "{} recordatorios"},
+  "knowledge.ev-event-count": {
+    "one": "{} evento",
+    "other": "{} eventos"
+  },
+  "knowledge.ev-source-count": {
+    "one": "{} web",
+    "other": "{} webs"
+  },
+  "knowledge.ev-remind-count": {
+    "one": "{} recordatorio",
+    "other": "{} recordatorios"
+  },
   "knowledge.ev-quarter-range": "{} · meses {}–{}",
   "knowledge.ev-meta-duration": "Duración",
   "knowledge.ev-meta-location": "Lugar",
@@ -6010,5 +6285,95 @@
   "knowledge.ev-meteor-foot-window": "Solo incluye las lluvias activas o con pico en {} días; las barras de ZHR escalan linealmente con el valor del IMO (escala completa = el mayor de la ventana, {}) y no indican condiciones de observación, clima ni cantidad visible.",
   "knowledge.ev-follow-title": "04 SEGUIMIENTO",
   "knowledge.ev-follow-intro": "{} salidas de seguimiento: calendario de concursos, expediciones DX, spots DX en vivo, islas IOTA, SOTA / POTA y la lista de rareza DXCC; cada una abre su propia página.",
-  "knowledge.ev-follow-aria": "Abrir {}"
+  "knowledge.ev-follow-aria": "Abrir {}",
+  "knowledge.por-kicker": "OPERATING / PORTABLE",
+  "knowledge.por-title-en": "PORTABLE OPERATION",
+  "knowledge.por-count-programs": {
+    "one": "{} programa",
+    "other": "{} programas"
+  },
+  "knowledge.por-count-modes": {
+    "one": "{} tipo de referencia",
+    "other": "{} tipos de referencia"
+  },
+  "knowledge.por-intro": "Los tres programas deciden dónde montas: SOTA en cumbres, POTA en parques y WWFF en zonas protegidas. La consulta de referencias resuelve una cumbre o un parque en su nombre, coordenadas y puntos; las cuatro notas cubren equipo, bandas, avisos y seguridad. Esta página solo cubre montaje y consulta; el mapa está en /portable-map, el registro en /log y la previsión de propagación en /muf.",
+  "knowledge.por-read-1": "Reconoce los tres programas",
+  "knowledge.por-read-2": "Consulta una referencia",
+  "knowledge.por-read-3": "Recuerda cuatro notas",
+  "knowledge.por-scope": "La consulta de referencias requiere el backend; si falla, solo lo indica el área de resultado. Con menos de 3 caracteres no se envía ninguna solicitud y no se guarda historial de consultas.",
+  "knowledge.por-map-title": "Mapa de estación de campo",
+  "knowledge.por-map-aria": "Esquema de estación de campo: A1 SOTA {}, A2 POTA {} y A3 WWFF {} son los tres lugares de operación, y L es el puesto de consulta de referencias",
+  "knowledge.por-map-legend-aria": "Ubicación de los tres programas y del puesto de consulta",
+  "knowledge.por-map-note": "Solo muestra los lugares de operación y el puesto de consulta; sin altitudes, puntos, frecuencias, modelos ni coordenadas reales.",
+  "knowledge.por-legend-lookup": "Consulta de referencias",
+  "knowledge.por-programs-title": "01 PROGRAMAS PRINCIPALES",
+  "knowledge.por-lookup-title": "02 CONSULTA DE REFERENCIAS SOTA / POTA",
+  "knowledge.por-tips-title": "03 NOTAS DE PORTÁTIL",
+  "knowledge.por-programs-intro": "Los tres programas son tres tipos de lugar de operación: SOTA en cumbres, POTA en parques y WWFF en zonas protegidas. A1–A3 corresponden a las marcas del mapa de campo de la cabecera; el lugar, el juego y la línea clave son ayudas de lectura, y la descripción de cada tarjeta es la regla.",
+  "knowledge.por-programs-foot": "Esta página no incluye tablas de puntos ni niveles de referencia.",
+  "knowledge.por-lookup-intro": "La consulta de referencias es la única interacción de esta página: elige cumbre SOTA o parque POTA, introduce una referencia (al menos 3 caracteres, se convierte a mayúsculas) y pulsa Buscar para consultar la API pública. SOTA devuelve el nombre de la cumbre, la región, la altitud, los puntos y las coordenadas; POTA devuelve el nombre del parque, la entidad, la cuadrícula y las coordenadas. Ambos resultados se comparan con tu registro local para contar las activaciones de la misma referencia.",
+  "knowledge.por-lookup-foot": "SOTA devuelve {}; POTA devuelve {}. La latitud y la longitud se muestran en una línea.",
+  "knowledge.por-tips-intro": "Las cuatro notas de portátil cubren equipo, bandas, planificación y seguridad: aligera el equipo con radio, antena y batería; usa 20 m/40 m con SSB / CW y FT8/FT4; anuncia la activación en SOTAwatch y canales similares antes de salir; y protégete de rayos y lluvia llevando suficiente energía y agua. El nombre corto, la escena, la línea clave y las etiquetas son ayudas de lectura; cada nota sigue siendo la pauta.",
+  "knowledge.por-tips-foot": "Los nombres cortos, escenas, líneas clave y etiquetas son solo extractos; esta página no da frecuencias, potencias, modelos de equipo ni consejos de ruta.",
+  "knowledge.por-field-summit": "Cumbre",
+  "knowledge.por-field-park": "Parque",
+  "knowledge.por-field-reserve": "Zona protegida",
+  "knowledge.por-play-sota": "Activar + perseguir",
+  "knowledge.por-play-pota": "Más fácil de participar",
+  "knowledge.por-play-wwff": "POTA internacional",
+  "knowledge.por-program-key-sota": "Montaje en cima · puntúan ambos",
+  "knowledge.por-program-key-pota": "Montaje en parque · menos exigente",
+  "knowledge.por-program-key-wwff": "Zona protegida · POTA internacional",
+  "knowledge.por-console-title": "FIELD LOOKUP / Puesto de consulta",
+  "knowledge.por-mode-aria": "Tipo de consulta",
+  "knowledge.por-console-rule": "≥ 3 caracteres · se convierte a mayúsculas",
+  "knowledge.por-needs-backend": "requiere backend",
+  "knowledge.por-result-failed-tag": "Consulta fallida",
+  "knowledge.por-result-readout-aria": "Lecturas del resultado de {}",
+  "knowledge.por-field-table-aria": "Tabla de campos del resultado",
+  "knowledge.por-fields-shown-head": "Cómo se muestra",
+  "knowledge.por-field-region": "Región / entidad",
+  "knowledge.por-field-altitude-grid": "Altitud / cuadrícula",
+  "knowledge.por-field-coord": "Coordenadas",
+  "knowledge.por-field-local": "Activaciones locales",
+  "knowledge.por-shown-ref": "Fila de título del resultado (monoespaciada)",
+  "knowledge.por-shown-title": "Fila de título",
+  "knowledge.por-shown-secondary": "Texto secundario de la fila de título",
+  "knowledge.por-shown-readout": "Fila de lecturas",
+  "knowledge.por-shown-points": "Fila de lecturas de SOTA; no se muestra en POTA",
+  "knowledge.por-shown-coord": "Fila de lecturas (4 decimales)",
+  "knowledge.por-shown-local": "Parte inferior del resultado (sin distinguir mayúsculas)",
+  "knowledge.por-tip-short-light": "Ligero",
+  "knowledge.por-tip-short-spot": "Aviso",
+  "knowledge.por-tip-key-light": "Radio + antena + batería",
+  "knowledge.por-tip-key-bands": "20 m/40 m · SSB / CW",
+  "knowledge.por-tip-key-spot": "Anuncia la activación con antelación",
+  "knowledge.por-tip-key-safety": "Rayos · lluvia · energía · agua",
+  "knowledge.por-scene-plan": "Plan",
+  "knowledge.por-scene-outdoor": "Exterior",
+  "knowledge.por-scene-weight": "Peso",
+  "knowledge.por-scene-chaser": "Cazadores",
+  "knowledge.por-chip-battery-life": "Batería (LiFePO4)",
+  "knowledge.por-chip-20m": "20 m",
+  "knowledge.por-chip-40m": "40 m",
+  "knowledge.por-chip-ssb": "SSB",
+  "knowledge.por-chip-ft8-ft4": "FT8/FT4",
+  "knowledge.por-chip-announce": "Avisa antes",
+  "knowledge.por-chip-sotawatch": "SOTAwatch y similares",
+  "knowledge.por-chip-wait": "Que los cazadores esperen",
+  "knowledge.por-chip-lightning": "Rayos",
+  "knowledge.por-pack-head": "Tira de equipaje",
+  "knowledge.por-pack-aria": "Objetos de la tira de equipaje",
+  "knowledge.por-pack-note": "Los objetos provienen del equipo mencionado en B1 y B4; no se indican modelos, capacidades ni pesos.",
+  "knowledge.por-pack-radio": "Radio portátil",
+  "knowledge.por-pack-antenna": "Antena portátil",
+  "knowledge.por-pack-battery": "Batería",
+  "knowledge.por-pack-power": "Energía suficiente",
+  "knowledge.por-pack-rain": "Protección contra lluvia",
+  "knowledge.por-pack-water": "Agua potable",
+  "knowledge.por-field-points": "Puntos",
+  "knowledge.por-count-segments": {
+    "one": "{} pasaje original",
+    "other": "{} pasajes originales"
+  }
 }

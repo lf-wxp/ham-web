@@ -124,7 +124,6 @@ mod phonetic;
 mod photo;
 mod polarization;
 mod portable;
-mod portable_lookup;
 mod portable_map;
 mod power;
 mod power_supply;

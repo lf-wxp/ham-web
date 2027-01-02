@@ -1,20 +1,16 @@
-//! 户外便携操作速查：SOTA、POTA 等。
+//! 像素风户外便携操作：保留旧版「主要项目 + 编号查询 + 便携要点」三块。
 
 use ham_web_core::portable::{PORTABLE_PROGRAMS, PORTABLE_TIPS};
 use leptos::prelude::*;
 
-use super::portable_lookup::PortableLookup;
+use super::pixel_lookup::PixelPortableLookup;
 use crate::components::common::{PageContainer, PageHeader};
 use crate::data::kt_tracked;
 use crate::i18n::t;
 use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
-use crate::util::set_title;
 
 #[component]
-pub fn PortablePage() -> impl IntoView {
-  set_title("shell.portable-operation");
-  // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
-  crate::data::use_knowledge_i18n();
+pub(super) fn PixelPortablePage() -> impl IntoView {
   view! {
     <div class="animate-in fade-in slide-in-from-bottom-2 duration-(--motion-normal) ease-out">
       <PageHeader
@@ -50,7 +46,7 @@ pub fn PortablePage() -> impl IntoView {
           </Table>
         </section>
 
-        <PortableLookup />
+        <PixelPortableLookup />
 
         <section class=crate::kit::card_class()>
           <h2 class=crate::kit::card_title_class()>{move || t("radio.portable-notes")}</h2>

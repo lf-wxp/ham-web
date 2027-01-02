@@ -1,96 +1,19 @@
-//! SOTA / POTA 编号查询：按编号查询山峰 / 公园详情，并对照本地日志统计激活次数。
+//! 像素风 SOTA / POTA 编号查询卡（旧版呈现，状态机与现代风共用）。
 
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
-use crate::data;
+use super::lookup::{LookupResult, PortableLookupState, coord_text};
 use crate::i18n::t;
-use crate::pages::log::use_log_store;
 use crate::ui::{Button, Chip, ChipGroup, Input, Size, Variant};
 
-/// SOTA 山峰详情。
-#[derive(serde::Deserialize, Clone)]
-struct SummitInfo {
-  reference: String,
-  name: String,
-  region: String,
-  altitude_m: i32,
-  points: i32,
-  latitude: f64,
-  longitude: f64,
-}
-
-/// POTA 公园详情。
-#[derive(serde::Deserialize, Clone)]
-struct ParkInfo {
-  reference: String,
-  name: String,
-  entity: String,
-  grid: String,
-  latitude: f64,
-  longitude: f64,
-}
-
-/// 查询结果。
-#[derive(Clone)]
-enum LookupResult {
-  Summit(SummitInfo),
-  Park(ParkInfo),
-}
-
 #[component]
-pub fn PortableLookup() -> impl IntoView {
-  let pota = RwSignal::new(false);
-  let code = RwSignal::new(String::new());
-  let result = RwSignal::new(None::<LookupResult>);
-  let loading = RwSignal::new(false);
-  let failed = RwSignal::new(false);
-  let store = use_log_store();
-
-  let run = move || {
-    let c = code.get().trim().to_uppercase();
-    if c.len() < 3 {
-      crate::ui::push_error(t("common.enter-a-reference-e"));
-      return;
-    }
-    loading.set(true);
-    failed.set(false);
-    result.set(None);
-    let is_pota = pota.get();
-    let url = if is_pota {
-      format!("/api/pota?ref={c}")
-    } else {
-      format!("/api/sota?ref={c}")
-    };
-    spawn_local(async move {
-      if is_pota {
-        match data::fetch_external_json::<ParkInfo>(&url).await {
-          Ok(p) => result.set(Some(LookupResult::Park(p))),
-          Err(_) => failed.set(true),
-        }
-      } else {
-        match data::fetch_external_json::<SummitInfo>(&url).await {
-          Ok(s) => result.set(Some(LookupResult::Summit(s))),
-          Err(_) => failed.set(true),
-        }
-      }
-      loading.set(false);
-    });
-  };
-
-  let local_count = move |reference: String| {
-    store.logbook.with(|lb| {
-      lb.entries
-        .iter()
-        .filter(|e| {
-          e.my_sota_ref.eq_ignore_ascii_case(&reference)
-            || e.my_pota_ref.eq_ignore_ascii_case(&reference)
-        })
-        .count()
-    })
-  };
-
-  let coord = |lat: f64, lon: f64| format!("{:.4}, {:.4}", lat, lon);
+pub(super) fn PixelPortableLookup() -> impl IntoView {
+  let state = PortableLookupState::new();
+  let pota = state.pota;
+  let code = state.code;
+  let result = state.result;
+  let loading = state.loading;
+  let failed = state.failed;
 
   view! {
     <section class=crate::kit::card_class()>
@@ -123,7 +46,8 @@ pub fn PortableLookup() -> impl IntoView {
         <Button
           variant=Variant::Default
           size=Size::Default
-          on_click=Callback::new(move |_| run())
+          disabled=Signal::derive(move || loading.get())
+          on_click=Callback::new(move |_| state.run())
         >
           {move || if loading.get() { t("log.looking-up") } else { t("log.look-up") }}
         </Button>
@@ -150,10 +74,10 @@ pub fn PortableLookup() -> impl IntoView {
                 <div class="flex flex-wrap gap-x-5 text-xs text-muted-foreground">
                   <span>{t("radio.altitude")} <b class="tabular-nums text-foreground">{s.altitude_m} " m"</b></span>
                   <span>{t("radio.points")} <b class="tabular-nums text-foreground">{s.points}</b></span>
-                  <span class="tabular-nums">{coord(s.latitude, s.longitude)}</span>
+                  <span class="tabular-nums">{coord_text(s.latitude, s.longitude)}</span>
                 </div>
                 <div class="pt-1 text-xs text-muted-foreground">
-                  {t("radio.logged-locally")} <b class="tabular-nums text-foreground">{local_count(s.reference)}</b> {t("radio.times")}
+                  {t("radio.logged-locally")} <b class="tabular-nums text-foreground">{state.local_count(&s.reference)}</b> {t("radio.times")}
                 </div>
               </div>
             }.into_any(),
@@ -166,10 +90,10 @@ pub fn PortableLookup() -> impl IntoView {
                 </div>
                 <div class="flex flex-wrap gap-x-5 text-xs text-muted-foreground">
                   <span>{t("radio.grid")} <b class="font-mono text-foreground">{p.grid}</b></span>
-                  <span class="tabular-nums">{coord(p.latitude, p.longitude)}</span>
+                  <span class="tabular-nums">{coord_text(p.latitude, p.longitude)}</span>
                 </div>
                 <div class="pt-1 text-xs text-muted-foreground">
-                  {t("radio.logged-locally")} <b class="tabular-nums text-foreground">{local_count(p.reference)}</b> {t("radio.times")}
+                  {t("radio.logged-locally")} <b class="tabular-nums text-foreground">{state.local_count(&p.reference)}</b> {t("radio.times")}
                 </div>
               </div>
             }.into_any(),

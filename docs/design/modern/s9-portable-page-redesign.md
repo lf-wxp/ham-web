@@ -2,10 +2,11 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/portable` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_portable`（`docs/design/modern/s9/src/pages/pg_portable.js` + `s9/style/page-specific.css` 的 `.s9-por-*` 段 +
-> `s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/portable']` + `s9/src/constants.js` 的提升登记与签名纠正），
-> **产品页未改**（`crates/app/src/pages/portable.rs` 与 `portable_lookup.rs` 仍是「页头 + 主要项目表 + 编号查询 +
-> 便携要点」三块；像素风与现代风同样未改）。
-> **功能基线**：`crates/app/src/pages/portable.rs` 的**现行全部功能**——页头标题「户外便携操作」/ 副标题
+> `s9/src/core.js` 的 `ROUTE_DATA_OVERRIDES['/portable']` + `s9/src/constants.js` 的提升登记与签名纠正）；
+> **2027-01-02 已现代风落地**（`crates/app/src/pages/portable/modern/` + `crates/app/style/modern/kit/128-portable.css` +
+> `ham_web_core::portable` / `page_head_svg` 派生；像素风保留旧版 `crates/app/src/pages/portable/pixel.rs` 的
+> 「主要项目 + 编号查询 + 便携要点」三块，见 §11）。
+> **功能基线**：像素风 `crates/app/src/pages/portable/pixel.rs` 的**现行全部功能**——页头标题「户外便携操作」/ 副标题
 > 「SOTA 山顶 · POTA 公园 · WWFF 世界动植物」；`PORTABLE_PROGRAMS` 的 3 条项目（项目 / 全称 / 说明），
 > 经 `Table` 渲染成 3 行；`PortableLookup` 的 SOTA / POTA 编号查询（模式、输入、校验、按钮、加载、失败、
 > SOTA 7 字段 / POTA 6 字段、本地日志激活次数、数据来源说明）；`PORTABLE_TIPS` 的 4 条便携要点，渲染成
@@ -668,3 +669,72 @@ Summits On The Air，山峰通联
 
 **旧页是「三块文本 + 一行查询」；新页是「一块野外设台图 + 三张项目卡 + 一座编号查询台 + 四张结果形态 +
 四张要点卡 + 三格页尾」。原文仍是唯一事实，查询仍是唯一交互，图、编号、摘词与装包带都只是呈现派生。**
+
+
+---
+
+<a id="landing"></a>
+## 11. 产品落地记录（2027-01-02）
+
+现代风 `/portable` 已按本方案落成 S9「野外设台台面」（FIELD STATION）：页头（眉标 `OPERATING / PORTABLE` / 30px 标题 + 等宽后缀 `PORTABLE OPERATION` + 4 组派生计数 `3 个项目 · 4 条要点 · 2 种编号 · 13 段原文` / 副标题「SOTA 山顶 · POTA 公园 · WWFF 世界动植物」/ 导语 / 三步读法 `A 认三个项目 · B 查一个编号 · C 记四条要点` / `SCOPE` 范围说明 + 380px 野外设台图）→ 4 项读数 → 01 主要项目（A1–A3 三张项目卡）→ 02 SOTA / POTA 编号查询（查询台 + 结果卡 + 字段表）→ 03 便携要点（B1–B4 四张要点卡 + 装包带）。像素风保留旧版「主要项目 + 编号查询 + 便携要点」三块（`pages/portable/pixel.rs` + `pixel_lookup.rs`），两套皮肤共用 `lookup::PortableLookupState` 查询状态机。页尾「自测 3 题」与「相关主题 3 条」仍由路由外壳追加、不画进页面；设计板专用的版式状态 / 数据契约 / 族级参考 / 04 页尾面板、页头签名徽标、四张并列结果形态、六态轨与 `F.note` 派生说明不进产品页。
+
+- **页面拆分**：`crates/app/src/pages/portable.rs` 与 `portable_lookup.rs` 拆成 `pages/portable/{mod.rs, lookup.rs, pixel.rs, pixel_lookup.rs}` + `modern/` 21 个文件（`mod.rs` / `page.rs` / `head.rs` / `field_map.rs` / `readouts.rs` / `labels.rs` / `program_glyph.rs` / `program_card.rs` / `programs_panel.rs` / `lookup_panel.rs` / `lookup_console.rs` / `lookup_result.rs` / `summit_card.rs` / `park_card.rs` / `failed_card.rs` / `lookup_fields.rs` / `pack_glyph.rs` / `pack_strip.rs` / `tip_card.rs` / `tips_panel.rs` / `tests.rs`）。两套皮肤都不经 `KnowledgePage`（现代风自带页头、像素风直接拼 `PageHeader` + `PageContainer`），所以知识库词典在风格分支之前统一挂一次 `data::use_knowledge_i18n` —— 像素风在英 / 西语直接打开也能拿到 7 段 core 正文的译文（第二轮审核 R-01 修复）。
+- **共享查询状态机**：`lookup.rs` 承载 `SummitInfo` / `ParkInfo` / `LookupResult` / `PortableLookupState`（`pota` / `code` / `result` / `loading` / `failed` 信号与 `run` / `local_count`）与 `coord_text`；trim 后不足 3 字符只弹 `common.enter-a-reference-e`、不发请求，查询中锁定按钮并先清旧结果，结果对照日志 `my_sota_ref` / `my_pota_ref`（不区分大小写，只读），失败只报 `radio.lookup-failed-the-reference` 一句。像素风 `pixel_lookup.rs` 与现代风 `lookup_console.rs` 各自只做视图，不再各写一份请求逻辑。
+- **页头与设台图**：`ModernInstrumentHead` 承载眉标 / 标题 / 等宽后缀 / 4 组派生计数（`por-count-programs`、复用 `cw-tip-count`、`por-count-modes`、`por-count-segments`）/ 副标题 / 导语 / `ModernReadPath::Steps` / 范围说明（`SCOPE` 标签复用 `anz-scope-label`）；范围说明改写为读者语言（编号查询需后端、失败只在结果区提示一句、输入不足 3 字符不发请求、不保存查询历史）。右栏 380px 野外设台图：`por_map_geometry` + `use_svg_width`（原稿 380 × 240，显示高度封顶 229px；山脊与地面随 `k = vw / 380` 横向展开，营地组右移 `extra / 2`，树组右移 `extra`，太阳随右缘移动；A1–A3 / L 四枚标记按 `por_pin_percent` 用同一组锚点换算），四格图例 4 → 2 列，图注「只画设台场地与查询台位置，不标海拔、积分、频点、机型或真实坐标」。`<1024` 页头纵排、设台图铺满整宽，`.md-por-page` 写入 `09-page-head.css` / `12-instrument.css` / `interaction.css` 共享名单（`read` 签名不计章节号）。
+- **4 项读数**：共享 `ModernReadoutBand`（Inline，`tones=[blue, gold, green, violet]`；标签由计数词条的 `tp_around` 量词派生，第 4 格用 `por-count-segments` 显示 `13 段原文`），`721–1024` 保持 4 格、`<720` 2 × 2。
+- **01 主要项目**：三张项目卡取 `PORTABLE_PROGRAM_META`（A1–A3 / 24×20 场地字形 22×18 锁盒 / 英文小标 / 色相）与 `PORTABLE_PROGRAMS`（项目名 / 全称 / 说明经 `kt_tracked`）；场地 / 玩法 / 关键行摘词经 `labels.rs` 映射；面板 meta `3 项 · A1–A3`，脚注只留扫读提示；3 → 1 列（`<900`）。
+- **02 编号查询**：`ModernPanel` 默认正文 14px。查询台由 `ui::ChipGroup` + `ui::Chip`（两模式 40px，选中 SOTA 蓝 / POTA 绿）、`ui::Field` + `ui::Input`（`r#for` 与 `id` 配对、40px、等宽大写、回车提交）、`ui::Button`（请求中锁定并显示「查询中…」）组成；结果区 `aria-live="polite"` 一次只挂一张卡（SOTA 7 字段 / POTA 6 字段 + 本地日志激活次数；失败卡只报固定一句），查询前为空、不补 0；数据来源句复用 `radio.data-from-sota-pota`；字段表 7 行走 `ui::Table` 紧凑档（`min-width: 520px`，滚动容器 `wrapper_class="md-table-edge"` 按 14px 规则用负外边距贴到面板左右内沿、首 / 末列保留 14px 内距，首列不换行，窄屏横滚）；脚注 `SOTA 返回 7 个字段，POTA 返回 6 个字段；坐标两值显示为一行。` 的字段数复用 `rg-index-fields`。`<720` 查询台纵向堆叠。
+- **03 便携要点**：四张要点卡取 `PORTABLE_TIP_META` + `PORTABLE_TIPS`（`kt_tracked`），短名 / 场合 / 关键行 / 摘词经映射表；2 → 1 列（`<720`）；装包带 `PORTABLE_PACK` 6 件（`por-pack-*` 字形 24×24，6 → 3 列），标题行右端 `B1 + B4` 由首尾要点编号派生，注改为读者提示（物件取自 B1 与 B4 提到的装备；没有列型号、容量或重量）。
+- **core 扩展**：`ham_web_core::portable` 新增 `PortableProgramMeta` / `PortableTipMeta` / `PortablePackMeta` / `PortableModeMeta` / `PortableFieldRow` / `PortablePinMeta` 与 `PORTABLE_PROGRAM_META` / `PORTABLE_TIP_META` / `PORTABLE_PACK` / `PORTABLE_MODE_META` / `PORTABLE_SOTA_FIELDS` / `PORTABLE_POTA_FIELDS` / `PORTABLE_LOOKUP_FIELDS` / `PORTABLE_PINS`、6 个计数派生函数（`portable_program_count` / `portable_tip_count` / `portable_mode_count` / `portable_segment_count` / `portable_sota_field_count` / `portable_pota_field_count`；原 `portable_unique_string_count` / `portable_search_count` 无调用方，第二轮审核 R-05 删除）与 6 条单测；`ham_web_core::page_head_svg` 新增 `POR_MAP_*` 常量、`PorMapGeometry`、`por_map_geometry`、`por_pin_percent` 与 2 条单测（贴图锚点 / 封顶 229px / 正形图元不缩放）。
+- **样式与词条**：新分片 `kit/128-portable.css`（99 个 `md-por-*` 类，含 `md-por-page` / `md-por-title-en`，类名索引总 **8,520** / **294** 组）；3px 以下的拉丁小标保留设计字号，含汉字的小字一律 ≥12px（查询台标题与失败标签改 12px）；Gap Decorations 用于图例与装包带并带 `@supports not (row-rule)` 降级。新增 81 条三语 `knowledge.por-*` 词条（en / es 走运行时语言包不进主包），复用 `cw-tip-count` / `wspr-segment-count` / `learning.exam-schedule-count-checks` / `bn-readout-segments` / `rg-index-fields` / `radio.*` / `exam.name` / `knowledge.band` / `rpg.station-safety` / `knowledge.wlk-tag-gear` / `contest.freq` / `log.mode` / `knowledge.dsp-role-risk` / `knowledge.bp-legend-cw` 等既有词条；知识库词典 `portable.json` 的 10 键不变。
+- **占位实测**：`Deferred` 占位 02 `37rem`（592px）/ 03 `38rem`（608px），低于三语 × 9 档实测下限（02 最低 596px = zh 1024 / 1440，en 1440 656px，es 1440 656px；03 最低 620px = zh 1024 / 1440，en 1440 660px，es 1440 660px；见 §11.1 与 [performance.md](../../engineering/performance.md#deferred-占位高度)）。
+- **复用与新增**：复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `ModernReadPath` / `ModernReadoutBand` / `use_svg_width` / `Deferred` / `ui::{ChipGroup, Chip, Field, Input, Button, Table, TableHead, TableBody, TableHeader, TableRow, TableCell, TableDensity, TextValue}` / `TextValue` / `kp_tracked`（`kt_tracked`）/ `tf` / `tp` / `tp_around` / `excerpt_key` / `pair`；未新增跨页通用组件，新增页面级组件均在 `pages/portable/modern/`。
+
+### 11.1 落地验证（2027-01-02）
+
+- `cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 通过；`cargo test -p ham-web-core portable`（7 项，含 `gear_score` 一条）与 `cargo test -p ham-web-core por_`（2 项）通过；`cargo test -p ham-web-app portable`（6 项，含第二轮新增的未知值回落断言）通过。
+- `cargo make i18n-pack` 生成 en / es 运行时语言包；`cargo make i18n-check` 通过（三语 key 集合一致、中文释义唯一、无死条目、无硬编码中文实参、无多计数）。
+- `cargo make check-structure`（8,520 个 `md-*` 类 / 294 组 / 128 个 kit 分片）、`cargo make check-ui` 通过。
+- `cargo make ci`（2027-01-02 第二轮审核修复后终检）通过：check（fmt / clippy / 全量单测 / 静态守卫 / 8,520 个 `md-*` 类 / 294 组 / 128 个 kit 分片 / 558 条 e2e 旅程）+ release 前端构建 + `size-check`（68 项资源均在预算内）。终检 主包 wasm raw 19,710,295 B / br 3,754,313 B（预算 3,760,000 B，余量 5,687 B ≈ 0.15%）、JS 胶水 br 16,855 B、样式表 br 203,258 B（预算 204,000 B，余量 742 B ≈ 0.36%）、`sw.js` br 5,333 B、`decode-worker.js` br 2,896 B；字段表贴边后曾越过旧上限 3,750,000 B，故 wasm 预算 3,750,000 → 3,760,000 B；`perf-budget.json` 的 baseline 同步为 3,754,313 / 16,855 / 203,258 / 5,333（见 [performance.md](../../engineering/performance.md) §5.1–§5.2）。
+- 行为验证：`portable_modern.spec.ts` **13 项**在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（1440，zh，页头 / 设台图 / 4 项读数 / 01 / 02 / 03 与字段表）、编号查询命中与模式切换（SOTA 命中 + POTA 命中 + 本地日志 2 / 1 次 + 回车查询）、过短提示 / 查询中锁定 / 失败只影响结果区、设台图按宽重绘与 10 档版式零横向溢出、三语原地切换（390）、三语 × 10 档 `Deferred` 占位与挂载后实高、三语译文与各档版式、深 / 浅色 × 三语 × 1440 / 390 axe（0 违规）、像素风旧版冒烟（含英文界面下 3 段 core 正文译出、正文不再出现中文的断言）与「查询中按回车不发第二个请求」。
+- 回归：`table_names.spec.ts` 把 `/portable` 的「主要项目」表移入 `pixelOnly`（现代风改为项目卡，无该表）；`i18n_plural.spec.ts` 把 `/portable` 加入 `ROUTES` 与 modern 名单并等待 `#md-por-tips`；`e2e/coverage-targets.json` 增补 4 条旅程。
+
+<a id="review"></a>
+## 12. 审核与自查（2027-01-02）
+
+对照设计板 `pg_portable` / `.s9-por-*`、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md` §5 自查，处理项如下：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| P-01 | P2 | `pages/portable/modern/page.rs` | 初版 `Deferred` 占位 42rem / 36rem 与实测不符（02 在 zh 1440 只有 596px，占位 672px 会回缩；03 最低 620px，占位 576px 尚可） | 按三语 × 9 档实测下限改为 37rem（592px）/ 38rem（608px），e2e 复测三语 × 10 档挂载后实高均 ≥ 占位 |
+| P-02 | P2 | `128-portable.css` | 页面收紧的 `.md-por-modes .md-chip` 底色 / 描边与共享 `[aria-checked="true"]` 同权重且后写，选中态文字落在深底上不可见 | 补 `.md-por-modes .md-chip[aria-checked="true"]` 显式选中态（SOTA 蓝 / POTA 绿沿用设计板），e2e 断言选中 `aria-checked` 与文字；截图复核两模式切换可见 |
+| P-03 | P3 | `summit_card.rs` / `park_card.rs` / `failed_card.rs` / `128-portable.css` | 结果卡标签原计划用本地化「SOTA 山峰」落在 9.5px 字号（含汉字 <12px）；console 标题含汉字 11px | 命中卡标签改等宽模式码 `SOTA` / `POTA`、右侧英文小标 `SUMMIT` / `PARK`（与设计一致）；失败标签与 console 标题抬到 12px |
+| P-04 | P3 | `labels.rs` / `data/i18n` | 字段标签「积分」直接复用 `radio.points`（带尾随空格）会被 i18n 守卫判为硬编码中文；`rg-index-fields` 改 `tp()` 会迫使补复数变体并触发既有 `gear-measure-meta` 多计数告警 | 新增 `knowledge.por-field-points`（「积分」）；字段脚注沿用 `tf("knowledge.rg-index-fields", …)`；i18n-check 通过 |
+| P-08 | P2 | `128-portable.css` / `docs/ui/modern-classes.md` | 评审反馈：页头计数「大小、颜色等样式和设计板不一样」——`.md-por-title-en` 未定义样式（继承正文色与字号），`.md-por-count` 只写了 flex 排布，缺 `flex-basis: 100%` / `color: var(--md-fg-muted)` / `font-size: 12px` / `letter-spacing: .04em` / `tabular-nums` | 按设计板 `.s9-por-title-en` / `.s9-por-count` + `.s9-mono` 补齐：后缀 `accent-ink`、12px、`0.06em`；计数 `muted`、12px、`0.04em`、等宽 `tabular-nums`、独占一行；`md-por-title-en` 登记进类名索引（8,520 / 294，kit 分片 99 类）；e2e 增加计算样式断言（字号 12px、颜色等于 accent / muted token、等宽） |
+| P-07 | P2 | `labels.rs` / `readouts.rs` / `data/i18n` / e2e | 页头第 4 组计数与读数第 4 格按清理口径写成 `13 段文字` / `段文字`，与设计板 `13 段原文` / `原文` 不一致 | 按评审反馈改回设计板措辞：新增 `knowledge.por-count-segments`（zh `{} 段原文`、en `{} source passage(s)`、es `{} pasaje(s) original(es)`），页头计数与读数第 4 格共用该词条（`13 段原文`）；单测、e2e 与清理文档同步 |
+| P-06 | P2 | `lookup_fields.rs` / `128-portable.css` | 02 字段表放在 `ModernPanel` 默认正文 14px 内距里，表头底色与行分隔线没贴到面板左右内沿 | 给 `ui::Table` 传 `wrapper_class="md-table-edge"`，按 [modern.md](../../ui/modern.md) §4.3 的 14px 规则用负外边距贴到面板左右内沿（首 / 末列保留 14px 内距）；`portable_modern.spec.ts` 断言滚动容器左右沿与面板内沿差 <0.5px、首列表头 14px 内距。见 §12 追加项 |
+| P-05 | P3 | `e2e/tests/table_names.spec.ts` | 现代风改为项目卡后不再有「主要项目」滚动表，原 `shared` 断言会红 | 把 `/portable` 移入 `pixelOnly`，现代风的字段表由 `portable_modern.spec.ts` 覆盖 |
+
+<a id="review-2"></a>
+## 13. 第二轮审核与修复（未提交变更二审，2027-01-02）
+
+对整份未提交变更（含像素风与共享查询状态机）对照 `pg_portable` / `.s9-por-*`、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md` §1·§5 复核，前两条在 3000 端口开发服实测复现。问题与处理：
+
+| 编号 | 级别 | 位置 | 问题 | 判定依据 | 处理 |
+| --- | --- | --- | --- | --- | --- |
+| R-01 | P1 | `pages/portable/mod.rs` | `use_knowledge_i18n()` 只挂在现代分支，而像素风（默认皮肤）不走 `KnowledgePage`；en / es 直接打开 `/portable` 时 7 段 core 正文停在中文（实测 `pixel` + `en` 出现「Summits On The Air，山峰通联」等） | `docs/data/i18n.md`；旧 `pages/portable.rs:17` 原为无条件调用；`check-structure` 的词典守卫按页面目录判粒度，未拦下 | 调用提到风格分支之前，两套皮肤共用；修正 `mod.rs` 与本文件 §11 的「像素风由 KnowledgePage 代挂」表述；`portable_modern.spec.ts` 像素风用例补英文断言（表行译出、正文不再出现「装备轻量化」） |
+| R-02 | P2 | `pages/portable/lookup.rs` / `modern/lookup_console.rs` | 查询中按钮已禁用，但回车仍调 `run()`：实测连按两次 Enter 发出 2 个 `/api/**` 请求，两条响应互相覆盖结果并可能提前清 `loading` | 本文件 §5.1「查询中锁定」；设计板 `POR_LOOKUP_STATES` 03 | `run()` 开头 `if self.loading.get() { return; }`；e2e「查询过短、查询中与失败只影响结果区」补查询中按回车后请求数仍为 1 |
+| R-03 | P3 | `docs/engineering/performance.md` §5.2 / 本文件 §11 | §5.2 该条标题写「预算上限不变，仅同步基线」，但 wasm 预算实为 3,750,000 → 3,760,000 B；词条数写 80（实为 81）；core 计数派生函数写 9（原 8，删 2 后 6）；类数写 98 / 8,519（实为 99 / 8,520） | `perf-budget.json`、`docs/ui/modern-classes.md`、`git diff` 统计 | 逐项改正（§5.2 与本文 §11–§11.1） |
+| R-04 | P3 | `pages/portable/modern/labels.rs` | 10 个摘词映射 `unwrap_or(ENTRIES[0].1)`：未登记的 core 取值静默显示第一项（「保护区」会显示成「山峰」），与 `s9-practical-antennas-page-redesign.md` P3-6 的口径相反 | `modern.md` 数据口径；先例文件 | `*_key` 改返回 `Option`，`*_text` 未登记时回退 `core_text_tracked(原值)`；新增单测 `unknown_core_values_do_not_fall_back_to_the_first_entry` |
+| R-05 | P3 | `core/src/portable.rs` / `modern/tests.rs` | `portable_unique_string_count` / `portable_search_count` 只在 core 测试里用；`PortableModeMeta.sample` app 未用（placeholder 走 `radio.e-g-g-sp` / `radio.e-g-k-0001`）；`PAGE_KEYS` 的 `log.labels-qsos-pages` 本页未引用 | 全仓 grep | 删两个函数、`sample` 字段与对应断言（`BTreeSet` 挪进测试模块）；删多余词条键 |
+| R-06 | P3 | `data/i18n/{zh,en,es}/knowledge.json` | `por-programs-foot`「不新增规则、积分表或编号段位」与 `por-pack-note`「不是新增器材清单」仍是设计契约句（cleanup §1 把「不新增数据」列为设计期说明）；`por-console-title` zh 语序与设计板 `FIELD LOOKUP / 编号查询台` 相反；`por-map-aria` zh「{}三个」缺空格 | `modern.md` §5.3「拿不准就改写」；设计板 `pg_portable` 的 `POR_TEXT` / `porConsole` / `porMap` | 改写为读者范围说明（「本页不提供积分表或编号段位。」/「物件取自 B1 与 B4 提到的装备；没有列型号、容量或重量。」），三语同步并重新 `i18n-pack`；查询台标题按设计板语序；aria 补空格 |
+
+**有意保留**：`por-scope` 的「不保存查询历史」与 `por-tips-foot` 的「不提供频点、功率、装备型号或路线建议」是读者范围说明（cleanup 文档已登记）；坐标仍用小数点（`coord_text` 固定 4 位小数，与设计板 `00.0000, 00.0000` 一致，es 换逗号会与坐标分隔符混淆）；「段原文」措辞沿用设计板（见 §12 P-07）。
+
+### 13.1 二审验证（2027-01-02）
+
+- 代码：`cargo fmt --all --check`、`cargo clippy -p ham-web-core -- -D warnings`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core portable`（7 项，含 `gear_score` 一条）/ `por_`（2 项）、`cargo test -p ham-web-app portable`（6 项）通过。
+- 守卫：`check-ui` / `check-structure`（8,520 个 `md-*` 类 / 294 组 / 128 个 kit 分片）/ `e2e-check`（558 条）/ `i18n-check`（三语 11,723 条、运行时语言包一致）通过。
+- 行为：`portable_modern.spec.ts` 13 项在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿，含 R-01 的像素风英文译文断言与 R-02 的查询中回车断言。
+- 回归：`table_names.spec.ts` 与 `i18n_plural.spec.ts`（本次改动的另两支 spec）在 3000 端口通过，共 50 项（含 `/portable` 的像素风表名与复数扫描）。
+- 门禁：`cargo make ci` 通过，实测见 §11.1 与 performance.md §5.1–§5.2。

@@ -3420,6 +3420,127 @@ pub fn mob_pin_percent(x: f64, y: f64, view_width: f64) -> (f64, f64) {
 }
 
 // ---------------------------------------------------------------------------
+// 户外便携操作：页头野外设台图
+// ---------------------------------------------------------------------------
+
+/// 野外设台图原稿 viewBox 宽高（与设计板 `.s9-por-scene` 一致）。
+pub const POR_MAP_VIEW_WIDTH: f64 = 380.0;
+/// 原稿 viewBox 高度。
+pub const POR_MAP_VIEW_HEIGHT: f64 = 240.0;
+/// 显示高度上限（设计板 `responsive-svg.js` 同值）。
+pub const POR_MAP_MAX_HEIGHT: f64 = 229.0;
+
+/// 野外设台图（山脊 / 松树 / 保护区 / 帐篷 / 电台桌 / 垂直天线 / 电池）的重绘几何。
+#[derive(Debug, Clone, PartialEq)]
+pub struct PorMapGeometry {
+  pub view_box: String,
+  pub markup: String,
+  /// 重绘后的 viewBox 宽度（标记的百分比位置按它换算）。
+  pub view_width: f64,
+}
+
+/// 野外设台图：山脊与地面按宽度横向展开，帐篷 / 电台 / 桅杆居中保持原尺寸，
+/// 松树 / 保护区锚在右侧，太阳随右缘移动。
+///
+/// 宽度未超过原稿比例时保持 380 × 240 原坐标系；更宽时按 229px 高度上限重算
+/// `viewBox` 宽度（山脊与地面横坐标乘 `k = vw / 380`，树组右移 `extra`、营地组
+/// 右移 `extra / 2`）。图只画设台场地与查询台位置，不标海拔、积分、频点、机型或
+/// 真实坐标。
+#[must_use]
+pub fn por_map_geometry(display_width: f64) -> PorMapGeometry {
+  let vw = redraw_view_width(
+    display_width,
+    POR_MAP_VIEW_WIDTH,
+    POR_MAP_VIEW_HEIGHT,
+    POR_MAP_MAX_HEIGHT,
+  );
+  let k = vw / POR_MAP_VIEW_WIDTH;
+  let extra = (vw - POR_MAP_VIEW_WIDTH).max(0.0);
+  let center = extra / 2.0;
+  let ridge_back = affine_path_x(
+    "M2 186l58-70 34 30 46-66 38 54 44-42 34 40 50-38 74 62",
+    0.0,
+    k,
+  );
+  let ridge = affine_path_x(
+    "M2 196l58-72 34 32 46-68 40 58 42-44 36 42 48-40 74 64",
+    0.0,
+    k,
+  );
+  let trail = affine_path_x("M18 224c26-6 38-18 54-30s28-26 40-32 22-6 32-18", 0.0, k);
+  let sun_x = num(vw - 68.0);
+  let ground_end = num(vw);
+  let markup = format!(
+    concat!(
+      r#"<circle class="md-por-scene-sun" cx="{sun_x}" cy="38" r="18"></circle>"#,
+      r#"<path class="md-por-scene-ridge-back" d="{ridge_back}"></path>"#,
+      r#"<path class="md-por-scene-ridge" d="{ridge}"></path>"#,
+      r#"<path class="md-por-scene-ground" d="M0 196H{ground_end}V236H0z"></path>"#,
+      r#"<path class="md-por-scene-trail" d="{trail}"></path>"#,
+      r#"<g transform="translate({extra} 0)">"#,
+      r#"<path class="md-por-scene-tree" d="M246 164v20M234 176l12-8 12 8M238 168l8-6 8 6"></path>"#,
+      r#"<path class="md-por-scene-tree" d="M266 170v18M256 180l10-7 10 7"></path>"#,
+      r#"<path class="md-por-scene-tree" d="M286 162v22M273 176l13-8 13 8M277 168l9-6 9 6"></path>"#,
+      r#"<path class="md-por-scene-reserve" d="M312 178v22M306 178h12M316 186h10M321 182v18M326 186h10"></path>"#,
+      r#"<path class="md-por-scene-flower" d="M330 190v8M330 192l-3-3M330 194l3-3"></path>"#,
+      r#"</g>"#,
+      r#"<g transform="translate({center} 0)">"#,
+      r#"<path class="md-por-scene-tent" d="M144 194l22-30 22 30z"></path>"#,
+      r#"<path class="md-por-scene-tent-door" d="M166 194l-7-12 7-8 7 8z"></path>"#,
+      r#"<path class="md-por-scene-table" d="M190 202h34M196 202v-8M218 202v-8"></path>"#,
+      r#"<rect class="md-por-scene-radio" x="198" y="186" width="20" height="12" rx="2"></rect>"#,
+      r#"<path class="md-por-scene-radio-face" d="M202 190h5M211 190h3M202 194h12"></path>"#,
+      r#"<path class="md-por-scene-mast" d="M230 190V132"></path>"#,
+      r#"<path class="md-por-scene-wire" d="M230 136l-18 10M230 144l18 9M230 152l-14 8"></path>"#,
+      r#"<circle class="md-por-scene-tip" cx="230" cy="130" r="3"></circle>"#,
+      r#"<path class="md-por-scene-feed" d="M230 186v-20l-6-6"></path>"#,
+      r#"<rect class="md-por-scene-battery" x="184" y="196" width="12" height="8" rx="1"></rect>"#,
+      r#"<path class="md-por-scene-power" d="M196 200h2"></path>"#,
+      r#"</g>"#,
+    ),
+    sun_x = sun_x,
+    ground_end = ground_end,
+    ridge_back = ridge_back,
+    ridge = ridge,
+    trail = trail,
+    extra = num(extra),
+    center = num(center),
+  );
+  PorMapGeometry {
+    view_box: format!("0 0 {} {}", num(vw), num(POR_MAP_VIEW_HEIGHT)),
+    markup,
+    view_width: vw,
+  }
+}
+
+/// 设台图标记在重绘后的百分比位置（`left` / `top`，0–100）。
+///
+/// 标记 0（A1 山峰）随山脊同比放大（横向百分比不变）；1 / 2（A2 公园 / A3 保护区）
+/// 随右侧树组平移 `extra`；3（L 查询台）随营地组平移 `extra / 2`；y 按原稿 240 换算。
+#[must_use]
+pub fn por_pin_percent(index: usize, view_width: f64) -> (f64, f64) {
+  const ANCHORS: [(f64, f64); 4] = [
+    (118.6, 117.9),
+    (261.4, 161.8),
+    (332.8, 161.8),
+    (213.8, 181.4),
+  ];
+  let vw = if view_width.is_finite() && view_width >= POR_MAP_VIEW_WIDTH {
+    view_width
+  } else {
+    POR_MAP_VIEW_WIDTH
+  };
+  let (x, y) = ANCHORS.get(index).copied().unwrap_or(ANCHORS[0]);
+  let extra = vw - POR_MAP_VIEW_WIDTH;
+  let mapped_x = match index {
+    0 => x * (vw / POR_MAP_VIEW_WIDTH),
+    3 => x + extra / 2.0,
+    _ => x + extra,
+  };
+  (mapped_x / vw * 100.0, y / POR_MAP_VIEW_HEIGHT * 100.0)
+}
+
+// ---------------------------------------------------------------------------
 // 卫星通联操作：页头过境窗 / 倒置镜像条 / 多普勒方向屏
 // ---------------------------------------------------------------------------
 
@@ -6110,6 +6231,112 @@ mod tests {
     // 继续拉宽时标记向画面中央靠拢（比例趋近 50%）。
     let (wider_x, _) = mob_pin_percent(52.3, 128.4, 2000.0);
     assert!(wider_x > wide_x && wider_x < 50.0);
+  }
+
+  #[test]
+  fn por_map_geometry_spreads_the_landscape_and_caps_the_height() {
+    // 窄于原稿比例：保持 380 × 240 原坐标系，树组与营地组不平移。
+    let base = por_map_geometry(360.0);
+    assert_eq!(base.view_box, "0 0 380 240");
+    assert_eq!(base.view_width, 380.0);
+    assert!(
+      base
+        .markup
+        .contains(r#"<circle class="md-por-scene-sun" cx="312" cy="38" r="18"></circle>"#)
+    );
+    assert!(
+      base
+        .markup
+        .contains(r#"<path class="md-por-scene-ground" d="M0 196H380V236H0z"></path>"#)
+    );
+    assert!(base.markup.contains(r#"<g transform="translate(0 0)">"#));
+    assert_eq!(base.markup.matches("md-por-scene-tree").count(), 3);
+    assert!(base.markup.contains(r#"cx="230" cy="130" r="3""#));
+    assert!(base.markup.contains(
+      r#"<rect class="md-por-scene-battery" x="184" y="196" width="12" height="8" rx="1"></rect>"#
+    ));
+    assert_eq!(por_map_geometry(0.0), base);
+    assert_eq!(por_map_geometry(f64::NAN), base);
+
+    // 宽到 800px：高度封顶 229，viewBox 宽 838.43，树组右移 458.43、营地右移 229.21。
+    let wide = por_map_geometry(800.0);
+    assert_eq!(wide.view_box, "0 0 838.43 240");
+    assert!((wide.view_width - 838.43).abs() < 0.01);
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-por-scene-sun" cx="770.43" cy="38" r="18"></circle>"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<g transform="translate(458.43 0)">"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<g transform="translate(229.21 0)">"#)
+    );
+    assert!(
+      wide
+        .markup
+        .contains(r#"<path class="md-por-scene-ground" d="M0 196H838.43V236H0z"></path>"#)
+    );
+    // 正形图元保持原尺寸：松树、电台、电池留在各自平移组内，圆半径不变。
+    assert!(
+      wide
+        .markup
+        .contains(r#"<circle class="md-por-scene-tip" cx="230" cy="130" r="3"></circle>"#)
+    );
+    assert!(wide.markup.contains(
+      r#"<rect class="md-por-scene-radio" x="198" y="186" width="20" height="12" rx="2"></rect>"#
+    ));
+    assert_ne!(wide.markup, base.markup);
+
+    // 山脊横坐标按 k 放大（宽屏展开），纵向坐标不动。
+    assert!(base.markup.contains("l58 -70"));
+    let kmark = wide.view_width / POR_MAP_VIEW_WIDTH;
+    assert!(wide.markup.contains(&format!("l{} -70", num(58.0 * kmark))));
+
+    // 高度封顶：显示宽度继续增大时渲染高度不超过 229px。
+    let wider = por_map_geometry(1200.0);
+    let vw: f64 = wider
+      .view_box
+      .split_whitespace()
+      .nth(2)
+      .expect("viewBox 宽")
+      .parse()
+      .expect("viewBox 宽是数字");
+    let height = 1200.0 * POR_MAP_VIEW_HEIGHT / vw;
+    assert!((height - POR_MAP_MAX_HEIGHT).abs() < 0.01, "{height}");
+  }
+
+  #[test]
+  fn por_pin_percent_follows_the_landscape_anchor() {
+    let (x1, y1) = por_pin_percent(0, 380.0);
+    approx(x1, 118.6 / 380.0 * 100.0);
+    approx(y1, 117.9 / 240.0 * 100.0);
+    assert_eq!(por_pin_percent(0, 0.0), (x1, y1));
+    assert_eq!(por_pin_percent(0, f64::NAN), (x1, y1));
+
+    // A1 的山峰随山脊同比展开，横向百分比不变。
+    let (wide_a1, _) = por_pin_percent(0, 838.43);
+    approx(wide_a1, x1);
+
+    // A2 / A3 随树组右移 extra；L 随营地组右移 extra / 2。
+    let (base_a2, base_a2_y) = por_pin_percent(1, 380.0);
+    let (wide_a2, wide_a2_y) = por_pin_percent(1, 838.43);
+    approx(wide_a2, (261.4 + 458.43) / 838.43 * 100.0);
+    approx(wide_a2_y, base_a2_y);
+    assert!(wide_a2 > base_a2);
+
+    let (wide_l, _) = por_pin_percent(3, 838.43);
+    approx(wide_l, (213.8 + 458.43 / 2.0) / 838.43 * 100.0);
+
+    // A3 在最右侧，随树组平移后仍贴近右缘。
+    let (wide_a3, _) = por_pin_percent(2, 838.43);
+    approx(wide_a3, (332.8 + 458.43) / 838.43 * 100.0);
+    assert!(wide_a3 > 90.0);
   }
 
   #[test]

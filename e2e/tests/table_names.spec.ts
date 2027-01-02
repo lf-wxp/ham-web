@@ -4,7 +4,6 @@ import { expectScrollRegion, expectVerticalScroll } from "./scroll_region";
 
 // 明列预期表名：按现有 region 或 [aria-label] 统计会把整个缺失的滚动区漏掉。
 const shared = {
-  "/portable": ["主要项目"],
   "/grid": ["网格层级"],
   "/logging-software": ["主要软件"],
   "/organizations": ["主要组织"],
@@ -12,6 +11,7 @@ const shared = {
 };
 
 const pixelOnly = {
+  "/portable": ["主要项目"],
   "/awards": ["主要国际奖状"],
   "/microwave": ["微波频段"],
   "/rig-reviews": ["Yaesu FT-710", "Icom IC-7300", "Xiegu G90", "Elecraft KX2", "Baofeng UV-5R"]
