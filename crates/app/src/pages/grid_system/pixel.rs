@@ -1,4 +1,4 @@
-//! Maidenhead 网格定位速查。
+//! 像素风 Maidenhead 网格定位页：保留旧版页头 + 两张卡片（网格层级表、说明要点）。
 
 use ham_web_core::grid_system::{GRID_LEVELS, GRID_NOTES};
 use leptos::prelude::*;
@@ -10,7 +10,7 @@ use crate::ui::{Table, TableBody, TableCell, TableHead, TableHeader, TableRow};
 use crate::util::set_title;
 
 #[component]
-pub fn GridSystemPage() -> impl IntoView {
+pub fn PixelGridSystemPage() -> impl IntoView {
   set_title("shell.grid-locator");
   // 本页渲染 `crates/core` 的中文原文，译文词典要自己挂一次拉取（本页不是 `KnowledgePage`）。
   crate::data::use_knowledge_i18n();

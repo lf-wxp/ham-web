@@ -44,6 +44,7 @@ const ROUTES = [
   "/bookmarks",
   "/flashcards",
   "/log",
+  "/grid",
   "/grid-map",
   "/dxcc-map",
   "/zone-map",
@@ -83,7 +84,15 @@ const SEED = (lang: string) => {
   const now = Date.now();
   localStorage.setItem("locale", lang);
   // 操作证类别与波段组、法规逐章引用数、APRS 每个频点的区域数都只在现代风展示。
-  if (["/license-classes", "/radio-law", "/aprs", "/emcomm", "/winlink", "/portable"].includes(location.pathname)) {
+  if ([
+    "/grid",
+    "/license-classes",
+    "/radio-law",
+    "/aprs",
+    "/emcomm",
+    "/winlink",
+    "/portable",
+  ].includes(location.pathname)) {
     localStorage.setItem("ui:uiStyle", "modern");
   }
   // 关掉首次启动的历史回填，保证计数只来自下面的种子

@@ -2,8 +2,8 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/grid` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_grid`（`docs/design/modern/s9/src/pages/pg_grid.js` + `style/page-specific.css` 的 `.s9-gr-*` 段），
-> **产品页未改**（`crates/app/src/pages/grid_system.rs` 仍是旧版式，像素风同样未改）。
-> **功能基线**：`crates/app/src/pages/grid_system.rs` 的**现行全部功能**——页头标题 / 副标题、4 行「网格层级」表
+> **产品落地**：现代风已于 2027-01-02 落地（`crates/app/src/pages/grid_system/modern/`，见 §10 与 §12）；像素风仍位于 `pages/grid_system/pixel.rs` 的旧版式（原 `pages/grid_system.rs` 已拆分）。
+> **功能基线**：落地前 `crates/app/src/pages/grid_system.rs` 的**现行全部功能**——页头标题 / 副标题、4 行「网格层级」表
 > （位数 / 名称示例 / 精度）、3 条「说明要点」，以及路由外壳追加的「自测 3 题」（`/grid → 操作`）与「相关主题」4 条；
 > 数据来自 `crates/core/src/grid_system.rs` 的 `GRID_LEVELS` / `GRID_NOTES`（15 个中文键挂知识库词典）。
 > 逐项对照见 §1.1 与 §4.0。
@@ -567,7 +567,7 @@ core 的 8 位只有两句话：
 - 页面签名 `PageSignature::Map` 不变；本页仍没有地图交互。
 - 不写 URL、不落盘、不发请求；刷新回到页首。
 - 知识库译文仍是 15 个中文键；缺词回退中文。
-- 产品页未改；像素风未改。
+- 落板阶段未改产品页；现代风落地见 §10，像素风未改。
 
 ### 6.3 代价与取舍
 
@@ -638,7 +638,7 @@ core 的 8 位只有两句话：
 - 不新增第二套数据、接口、存储键或 URL 参数。
 - 不改写 core 的 4 条层级与 3 条说明；第 3 条文案修订属于产品决策。
 - 不复制题库题目；页尾自测仍由 `TopicQuiz` 渲染。
-- 不修改产品页 `crates/app/src/pages/grid_system.rs`，也不修改像素风。
+- 落板阶段不修改产品页与像素风（现代风落地见 §10；像素风仍位于 `pages/grid_system/pixel.rs`）。
 
 ---
 
@@ -698,4 +698,72 @@ node --check docs/design/modern/s9/src/pages/pg_grid.js
 ## 9. 一句话总结
 
 **旧页把四个层级摊成一张宽表，把 8 位的缺口藏在一行字里；新页把同一串 `OM89EW` 竖成一根定位尺——
-先认字位，再看缩放，最后读三条说明；4 位是金色标准，8 位是诚实的虚线缺口。产品页未改，能力一条不多。**
+先认字位，再看缩放，最后读三条说明；4 位是金色标准，8 位是诚实的虚线缺口。落地后能力一条不多（像素风未改）。**
+
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-02）
+
+现代风 `/grid` 已按本方案落成 S9「网格定位尺」（GRID LOCATOR RULER）：页头（眉标 `OPERATING / MAIDENHEAD GRID` / 30px 标题 + 等宽后缀 `GRID LOCATOR` + 2 组派生计数 `4 级 · 3 条说明` / 副标题「网格层级 · 精度 · 应用」/ 范围说明含 `/grid-map` 与 `/tools` 两个现有入口 + 360px 4 级层级索引卡）→ 01 字位拆解（`OM89EW` 六槽 + 扩展 `+2` 槽 + 三组托架 + 三条读法带）→ 02 精度阶梯（10×10 / 24×24 缩放台 + 4 行账簿）→ 03 三条读法（键图 + 整句 + 第 3 条两个入口链接）。像素风保留旧版「网格层级」表 + 「说明要点」两张卡片（`pages/grid_system/pixel.rs`）。页尾「自测 3 题」与「相关主题」仍由路由外壳追加、不画进页面；设计板专用的页尾位置 / 版式状态 / 数据契约 / 改版对照 / 族级参考面板、页头签名徽标 `STATIC · 编译期` / `SIG · MAP` 与四处 `F.note` 派生说明不进产品页。
+
+- **页面拆分**：`crates/app/src/pages/grid_system.rs` 拆成 `pages/grid_system/{mod.rs, pixel.rs}` + `modern/` 15 个文件（`mod.rs` / `page.rs` / `head.rs` / `head_index.rs` / `chars_panel.rs` / `char_pair.rs` / `ghost_pair.rs` / `ladder_panel.rs` / `zoom_figure.rs` / `level_row.rs` / `notes_panel.rs` / `note_card.rs` / `pips.rs` / `labels.rs` / `tests.rs`）。`mod.rs` 在风格分支之后保留 `use_knowledge_i18n()`，两套皮肤（像素风原页面已挂）都能拿到 15 个中文键的译文。
+- **页头与 4 级索引卡**：`ModernInstrumentHead` 承载眉标 / 标题（`radio.maidenhead-grid-locator`）/ 等宽后缀 / 2 组派生计数（`knowledge.rst-level-count` `4 级` + `knowledge.eqsl-count-notes` `3 条说明`）/ 副标题 / 范围说明（`tf_parts("knowledge.gr-scope")` 插入两个链接：`shell.grid-map` 与 `knowledge.gr-link-tools`）。右栏 `GrHeadIndex` 是 360px 索引卡（`<1024` 落在范围说明下方铺满整宽，`<480` 隐藏 4 格 pips）：每行 = 编号 / 位数 + 单位 / 英文 + 中文层级名 / 短精度 / pips（第 n 级亮 n 格，`aria-hidden`），不做筛选或跳转。`.md-gr-page` 写入 `09-page-head.css` / `12-instrument.css` / `interaction.css` 共享名单（`read` / `map` 签名面板标题自带 01–03 编号，已从自动章节号排除）。
+- **01 字位拆解**：`ModernPanel` 默认正文（14px）。屏幕字位板用 `--md-screen-bg`、`--md-grid-line` 24px 网格与 `--md-screen-shadow` 复刻屏底；六个字位槽按 `grid_locator_chars()` 拆成三组（`O M` / `8 9` / `E W`），第 4 组是虚线 `EXT +2` 占位；每组 `role="group"` + 三语 `aria-label`（`LON / LAT` 与 pips 均为 `aria-hidden`，读屏仍读得到字符、层级名与短精度）；4 位槽与托架用金色「交换标准」旗标，8 位明说「未给示例」。读法带三格（`01 1 · 3 · 5 经度` / `02 2 · 4 · 6 纬度` / `03 4 位 = OM89`）用 `column-rule` / `row-rule` 画分隔线并带 `@supports not (row-rule)` 降级。面板脚注只留「8 位只标扩展精度，没有示例，也没有细分规则。」。
+- **02 精度阶梯**：左缩放台（340px，`<1024` 纵排铺满、缩放 4 列，`<720` 2 × 2）2×2 缩放格：FIELD 10×10 全幅橙框、SQUARE 10×10 右下 1 格金色、SUBSQUARE 24×24 右下 1 格蓝色、EXTENDED 虚线框 `?` + `×?`；格子只表相对细分（`data-n` 驱动 `--n`），读图提示「10 × 10 与 24 × 24 只表示上一级被细分的格数，不是地图，也不按面积等比。」由 core 的细分数（10 / 24）派生。右 4 行账簿：编号 / 大号位数 + 单位 / 层级名 + 英文 + 用途标签 + 示例 chip（8 位虚线「— 未给示例」）+ 精度整句（`kt_tracked` 逐字取 core）+ 右侧 pips 与带单位位数；4 位行金色左边框与淡金底，8 位行绿色 pips；`<720` 隐藏 pips。
+- **03 三条读法**：三条说明并排（`<720` 单列），第一列外无左边框；三条 core 原文经 `kt_tracked` 逐字照录，键图按 `GRID_NOTE_META.kind` 分支（`O` / `M` + 经度 20° / 纬度 10°；大号 `4 位` + `OM89`；`↔` + `/grid-map` / `/tools`），键图与 pips 一样 `aria-hidden`。第 3 条下方两个真实 `<a>` 入口（`网格地图` / `距离 / 方位`，分别指向 `/grid-map` 与 `/tools`）。整块按 14px 规则用负外边距贴到面板内沿，列 / 行分隔线用 Gap Decorations。
+- **core 扩展**：`ham_web_core::grid_system` 保留 `GRID_LEVELS` / `GRID_NOTES`（`core::search` 的 `triples` / `tips` 继续复用），新增 `GridLevelMeta` / `GRID_LEVEL_META`（英文标签 / 色相 / 标准标记）、`GridNoteMeta` / `GRID_NOTE_META`（类型键 / 色相）与 11 个派生函数：`grid_level_bit` / `grid_level_name` / `grid_level_example` / `grid_locator_chars` / `grid_axis_positions` / `grid_level_short` / `grid_level_use` / `grid_zoom_split` / `grid_zoom_n` / `grid_zoom_numeric_count` / `grid_zoom_unknown_count`（位数、示例码、6 位字位、`1 · 3 · 5` / `2 · 4 · 6`、短精度、用途短句与 10 / 24 细分数全部从 4 条原文派生，8 位无示例 / 无数值精度返回 `None`）；4 条单测覆盖拆分、字位、缩放比与计数。
+- **样式与词条**：新分片 `kit/129-grid.css`（72 个 `md-gr-*` 类，含 `md-gr-page` / `md-gr-title-en`，类名索引总 **8,592** / **295** 组）；仅复用 `ModernInstrumentHead` / `ModernPanel` / `ModernPanelFoot` / `Deferred` / `pips`（页内）/ `TextValue`，未新增跨页通用组件。新增 46 条三语 `knowledge.gr-*` 词条（`en` / `es` 走运行时语言包不进主包），复用 `radio.maidenhead-grid-locator` / `radio.grid-levels-precision-uses` / `radio.longitude` / `radio.latitude` / `shell.grid-map` / `log.grid` / `knowledge.radiogram-field` / `knowledge.dvn-tier-tag-t2` / `knowledge.rst-level-count` / `knowledge.eqsl-count-notes` / `exam.formula-item-count` / `common.pair`（中文释义唯一）。知识库词典 `grid_system.json` 的 15 个键不变。
+- **占位实测**：`Deferred` 占位 02 `36rem`（576px）/ 03 `13rem`（208px），低于开发构建三语 × 15 档（1440–320px）实测下限：02 最低 586px（三语 1024–1440px），03 最低 222px（三语 899–1023px）；390px 时 02 为 989px、03 为 505px。`grid_modern.spec.ts`「首帧挂页头与 01，02 / 03 分批挂载且占位不高于实高」用 `MutationObserver` 守卫三语页头 + 01 同帧、02 / 03 延后，并逐语种 × 15 档复测挂载后高度不低于占位（见 [performance.md](../../engineering/performance.md#deferred-占位高度)）。
+
+### 10.1 相对设计板的有意取舍
+
+- **设计期说明删除**：页头签名徽标、索引注「不筛选、不跳转」、四处 `F.note`、scope 里的外壳追加句、五个设计板专用面板均不进入产品页；8 位缺口与缩放格只保留读者提示（见 [s9-product-copy-cleanup.md](s9-product-copy-cleanup.md) §2 的 `/grid` 行）。
+- **断点归一化**：设计板 1100 / 900 / 720 / 480 收成产品五档里用到的 1024 / 720 / 480（`<1024` 页头纵排、索引铺满整宽、阶梯纵排 + 缩放 4 列；`<720` 字位组四行 / 缩放 2×2 / 账簿单列 / 读法单列；`<480` 槽 48×66 / 托架 102px / 隐藏 pips）。`<1024` 索引按设计板移动端顺序落在范围说明之后；桌面索引顶部与眉标对齐。
+- **标题字号**：沿用共享仪器页 30 / 26 / 24px（设计板 34 / 24 / 21px）。
+- **中文可读字号**：设计板 8–10px 的标签统一走 `--md-text-3xs`（英 / 西语 10px、中文由 token 自动抬到 12px；含「4 位 / STANDARD」「2 → 8 位」这类混排键值）；说明句与名称保持 `--md-text-xs`（12px）与 12.5px；纯拉丁 / 数字代码微标（编号、`LON / LAT`、`FIELD`、`OM89`、路径、`×10`、`×?`）按设计 9.5–11px 写定。`es` 的 6 位短精度按译文写成 `5′ × 2,5′`。
+- **页头与字号收敛**：页头计数恢复设计板描边胶囊（`--md-r-xs` 圆角、`0 8px` 内距、与标题 / 后缀同行折行）；范围说明 62ch / 12.5px；等宽后缀 `<480` 按设计收到 9px；读法正文 12.5px。以上在第二轮审核（§12 R-04）按设计板源码收敛。
+- **英文双语标签**：读法带与层级名按设计板保留英文小标（`LONGITUDE` / `LATITUDE` / `STANDARD EXCHANGE`、`FIELD` 等），中文层级名与英文标签各走 `t`；英文 / 西语界面不再重复显示中文；西语界面的 `-en` 小标保持英文常量（`LONGITUDE` 等，不再译成与主词重复的 `LONGITUD`）。英文界面下英文小标与译名同名（`Field FIELD` / `Longitude LONGITUDE`）属设计双语标签的固有形态，保留装饰性英文小标。
+
+<a id="review"></a>
+## 11. 审核与自查（2027-01-02）
+
+对照设计板 `pg_grid` / `.s9-gr-*`、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md` §5 自查，处理项如下：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| G-01 | P2 | `129-grid.css` | 初版只在共享桌面规则下排页头；`<1024` 时共享 `md-page-head-actions` 仍占 `grid-row: 1 / span 2`，索引卡与眉标 / 标题重叠（390px 实测 actions 与 kicker 同 y） | `<1024` 覆盖 `.md-gr-page .md-page-head-actions { grid-row: 5; justify-self: stretch; margin-top: 14px }`，索引卡按设计板顺序落在范围说明之后；e2e 断言 `<1024` 时 `actions.top > main.bottom` 且栏距 14px、索引宽等于页头宽 |
+| G-02 | P2 | `pages/grid_system/modern/page.rs` | 初版 03 占位 `15rem`（240px）高于三语实测下限 222px，挂载时会把下方内容往上顶 | 改为 `13rem`（208px ≤ 222px）；e2e 逐语种 × 15 档断言 02 / 03 挂载后高度均不低于占位 |
+| G-03 | P3 | `129-grid.css` | 03 读法网格 `<720` 单列时 `column-gap` 仍为 1px（Gap Decorations 下无视觉影响，但与测试口径不一致） | `<720` 单列补 `column-gap: 0`；e2e 断言列间距 1px（≥720）/ 0px（<720） |
+| G-04 | P3 | `labels.rs` / `data/i18n` | 初版层级名 / 用途短句想新建「网格」「最常用」「字段」词条，与既有中文释义重复 | 改为复用 `log.grid` / `knowledge.dvn-tier-tag-t2` / `knowledge.radiogram-field`；其余 46 条新词条三语齐全，`i18n-check`（三语 11,769 条、中文释义唯一）通过 |
+| G-05 | P3 | `tests.rs` | 读屏名期待写成了「加两位扩展精度」，实际占位符输出「加 2 位扩展精度」 | 以词条模板为准修正断言；三语源词典占位符数量一致性测试通过 |
+
+**有意保留**：`gr-zoom-note` 保留「不是地图，也不按面积等比」读图提示；`gr-chars-foot` / `gr-ladder-foot` 明说 8 位没有示例、细分与数值精度，不折算公里；`gr-scope` 保留「只做层级与精度速查」范围说明与两个现有路由入口；读法第 3 条保留 core 原文「本工具支持经纬度 ↔ 网格互转，见「小工具 · Maidenhead 网格定位」。」（不改写 core，沿用设计 §7.4 的判断）。
+
+### 11.1 落地验证（2027-01-02）
+
+- 代码：`cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo test -p ham-web-core grid_system`（4 项）通过；`cargo test -p ham-web-app grid_system`（7 项）通过。
+- 守卫：`check-ui`、`check-structure`、`i18n-pack`（en / es 各 11,769 条）、`i18n-check` 通过；类名索引 8,592 个 `md-*` 类 / 295 组。
+- 行为：`grid_modern.spec.ts` **16 项**在 3000 端口开发服（`E2E_BASE_URL=http://127.0.0.1:3000`）全绿：结构文案（1440 zh，页头 / 索引 / 01 / 02 / 03 与 14px 规则）、三语译文（含知识库词典译出的 core 正文，无中文残留）、三语 × 15 档版式与零横向溢出、原地切换语言（390）、`Deferred` 分批挂载与占位（三语 × 15 档）、深浅色 × 三语 × 1440 / 390 axe（0 违规）、像素风旧版冒烟；`i18n_plural.spec.ts` 增补 `/grid` 到路由表与 modern 名单。
+- 回归与门禁：`i18n_plural.spec.ts`（增补 `/grid` 到路由表与 modern 名单）2 项在 3000 端口开发服通过；第一轮 `cargo make ci` 通过（check 全量 + release 前端构建 + size-check 68 项资源均在预算内）。第一轮 release 实测：主包 wasm raw 19,749,230 B / br 3,756,305 B、样式表 br 204,687 B（预算 204,000 → 206,000 B）、JS 胶水 br 16,888 B、`sw.js` br 5,339 B；第二轮修复后复测见 §12。
+
+<a id="review-2"></a>
+## 12. 第二轮审核与修复追踪（2027-01-02）
+
+按设计板 `pg_grid` / `.s9-gr-*`、`docs/ui/modern.md` §4.3 / §4.6 / §5.3、`docs/engineering/testing.md` 对照未提交变更逐项核对，问题与落点如下。
+
+| 编号 | 级别 | 位置 | 问题 | 处理 | 验证 |
+| --- | --- | --- | --- | --- | --- |
+| R-01 | P1 | `e2e/tests/table_names.spec.ts` | `/grid` 仍在 `shared`；现代风改版后已无 `role=table` 的「网格层级」宽表，现代风用例必红 | 把 `/grid` 移入 `pixelOnly`（像素风保留旧表；现代风索引 / 账簿由 `grid_modern.spec.ts` 覆盖） | `table_names.spec.ts -g "grid："` 1/1（仅像素风宽表；现代风不再有该表断言） |
+| R-02 | P1 | `129-grid.css` 索引 / 账簿位数轨道 | 固定 38 / 44 / 40px 轨道放不下英文 `chars`（`scrollWidth=43`），压入名称列 / 列距；现有 `i18n_layout` 现代风 English 在 1280 报 4 条 `md-gr-index-bits` 文本裁剪 | 轨道改 `minmax(…, max-content)`；位数单位改 `--md-text-3xs`（英 / 西 10px、中文 12px） | 三语 × 7 档（1440–320）实测索引 / 账簿位数 `scrollWidth == clientWidth`、与邻列保持 4px 列距；`I18N_ONLY=/grid E2E_UI_STYLE=modern i18n_layout.spec.ts` 3/3 |
+| R-03 | P2 | `e2e/tests/grid_modern.spec.ts` | 版式用例只量外层盒与 `b / i` 叶子，未量 `.md-gr-index-bits` / `.md-gr-level-bits` 容器，漏掉 R-02；`data-tone` 冗余否定断言；头注释档数 14（实 15） | 两容器加入 `boxes` 溢出检测；删除冗余断言；注释改 15 档 | `grid_modern.spec.ts` 16/16 |
+| R-04 | P3 | `129-grid.css` | 未登记偏离设计板：页头计数改独占一行无边框（设计 `.s9-gr-count` 为描边内联胶囊）、scope 66ch / 12px（设计 62ch / 12.5px）、等宽后缀缺 ≤480 的 9px、读法正文 13px（设计 12.5px）、纯拉丁 / 数字微标 12px 违背 §10.1「保留 10 / 11px」 | 计数恢复描边胶囊（`--md-r-xs` + `0 8px` 内距，同行折行）；scope 62ch / 12.5px；后缀 `<480` 9px；读法正文 12.5px；设计板 8–10px 标签改 `--md-text-3xs`，`OM89` / 路径等代码微标 10px | 三语 × 15 档 `grid_modern` 版式与无溢出通过；1440 / 320 实测计数胶囊、字号与设计板对照一致 |
+| R-05 | P3 | `pages/grid_system/modern/zoom_figure.rs` | 缩放因子在组件体一次性求值，index 3 在响应式上下文外调用 `t("knowledge.gr-zoom-factor-unknown")` | 因子改在 `move ||` 闭包内取 | 原地切语言 e2e 通过；页面加载与切语言无 dev 响应式告警 |
+| R-06 | P3 | `data/i18n/es/knowledge.json` / §10.1 | 西语把设计板英文小标（`LONGITUDE` / `LATITUDE` / `STANDARD EXCHANGE`）译成西语，与主词重复 | 三个 `-en` 词条恢复英文常量；§10.1 登记英文界面保留装饰性英文小标 | `i18n-pack` + `i18n-check` 通过；es 读法带显示「Longitud / LONGITUDE」 |
+| R-07 | P3 | 文档 | `s9-product-copy-cleanup.md` 新行「相关主题 3 条」应为 4 条；落地记录 / performance 写 `modern/` 14 个文件（实 15）、8 个派生函数（实 11）；本文件抬头 / §6.2 / §7.4 / §9 仍写「产品页未改（`pages/grid_system.rs`）」；spec 注释 14 档（实 15） | 逐处改正并更新路径 | `check-structure` 文档内链通过 |
+
+**复测记录（2027-01-02，开发服 3000）**：
+
+- 静态门禁：`cargo fmt --all --check`、`cargo make check-ui`、`cargo make check-structure`、`cargo make e2e-check`、`cargo make i18n-pack`、`cargo make i18n-check`（三语 11,769 条）通过。
+- Rust：`clippy -p ham-web-core -- -D warnings`、`test -p ham-web-core --lib grid_system`（4/4）、`clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`test -p ham-web-app --tests grid_system`（7/7）。
+- 完整门禁：`cargo make ci` 通过（check 全量 + release 前端构建 + size-check 68 项均在预算内）；release 实测：主包 wasm raw 19,777,207 B / br 3,754,676 B（预算 3,760,000 B，余量 5,324 B ≈ 0.14%）、样式表 br 204,678 B（预算 206,000 B，余量 1,322 B ≈ 0.64%）、JS 胶水 br 16,879 B、`sw.js` br 5,326 B；`perf-budget.json` 的 baseline 已同步。
+- 行为（`E2E_BASE_URL=http://127.0.0.1:3000`）：`grid_modern.spec.ts` 16/16、`i18n_plural.spec.ts` 2/2、`table_names.spec.ts -g "grid："` 1/1、`MOBILE_ONLY=/grid E2E_UI_STYLE=modern mobile_overflow.spec.ts` 3/3、`I18N_ONLY=/grid E2E_UI_STYLE=modern i18n_layout.spec.ts` 3/3；三语 × 8 档（1440–320）脚本复测 `.md-gr-page *` 无 `scrollWidth > clientWidth + 2`。
