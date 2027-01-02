@@ -1,8 +1,8 @@
 //! 现代风「静默频段」动态背景：固定装饰层 + 档位控制器。
 //!
-//! 画面在 `style/modern/kit/105-live-bg.css`（静态星空与地球地平线、呼吸星点、绕地轨道卫星
-//! 与拖尾、椭圆第二轨道、三条电离层弧线与主弧亮迹、瀑布扫描、地平线上方两圈信标脉冲与台站光点、
-//! 偶发流星），
+//! 画面在 `style/modern/kit/105-live-bg.css`（静态星空与地球地平线（含经线）、导航下方的波段标尺与调谐游标、
+//! 地平线上的灰线晨昏光斑、呼吸星点、绕地轨道卫星与拖尾、椭圆第二轨道、三条电离层弧线、主弧亮迹与弧顶反射节点、
+//! 瀑布扫描、地平线上方两圈信标脉冲与台站光点 / CQ 电报灯、高空 CQ 信标灯、偶发流星），
 //! 档位规则在 `ham_web_core::live_bg`（纯逻辑 + 单测）。这里只做三件事：
 //! 1. 采集浏览器环境（系统减弱动效 / 站内动效降级 / 省流 / 电池 / 手持设备）与用户偏好，
 //!    把实际档位写到 `<html data-live-bg>`，CSS 一处响应；首页路由另写 `data-live-bg-quiet="home"`；
@@ -387,7 +387,12 @@ pub fn LiveBackground() -> impl IntoView {
       <span class="md-live-twinkle" data-star="a"></span>
       <span class="md-live-twinkle" data-star="b"></span>
       <span class="md-live-twinkle" data-star="c"></span>
-      <span class="md-live-earth"></span>
+      <span class="md-live-beacon"></span>
+      <span class="md-live-earth">
+        <span class="md-live-meridian" data-meridian="a"></span>
+        <span class="md-live-meridian" data-meridian="b"></span>
+        <span class="md-live-greyline"></span>
+      </span>
       <span class="md-live-trace" data-trace="a"></span>
       <span class="md-live-trace" data-trace="b"></span>
       <span class="md-live-trace" data-trace="c"></span>

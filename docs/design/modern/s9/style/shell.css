@@ -254,23 +254,29 @@ html[data-grid='1'] .s9-annotation { display: inline; color: var(--accent-ink); 
 
 /* ---------- 站点动态背景：地球地平线 · 静默频段（与产品 md-live-bg 同源） ----------
    全屏极光保持静态，这里只动细线和小环；固定在画布底层（画布只铺点阵、底色让给 body 的 --bg）。
-   上方稀疏星点（静态）与绕地轨道卫星（210s 一圈）；底部是超大半径的地球地平线（静态，附两道内圈纬线）；
-   地平线上方是三条电离层弧线、瀑布扫描，以及从地平线某点向上扩散的两圈信标脉冲；
-   另有三颗呼吸星点、卫星拖尾、台站光点与沿地平线缓移的微光、偶发流星，以及换页时从台站锚点
-   放出的一次性脉冲（html[data-live-bg-burst]，由切板触发，首屏不播）。
+   上方稀疏星点（静态）与绕地轨道卫星（210s 一圈）；底部是超大半径的地球地平线（静态，附两道内圈纬线
+   与两条经线）；地平线上方是三条电离层弧线（含亮迹与弧顶反射节点）、贴地平线的灰线晨昏带同心辉光与缓移亮斑、
+   瀑布扫描、导航下方留白带里一条无数字的波段标尺与调谐游标，以及从地平线某点向上扩散的两圈信标脉冲；
+   另有台站光点与 CQ 电报灯、右上留白的高空 CQ 信标灯、沿地平线缓移的微光、三颗呼吸星点、卫星拖尾、
+   偶发流星，以及换页时从台站锚点放出的一次性脉冲（html[data-live-bg-burst]，由切板触发，首屏不播）。
    html[data-live-bg] 是生效档位（full / lite / static，由 S9.liveBgTier 解析），
-   html[data-live-bg-pref] 是设置抽屉偏好（auto / full / off）：full 全开；
-   lite 留静层（星空、呼吸星点、地球地平线与台站光点）与前两条弧线、更慢更淡；
-   static 整层不画（偏好关闭、动效降级 / 系统减少动效、做题板）。浅色隐藏静态星空底点，其余动态层
-   改用提亮墨线与小点保留（不做大面积辉光）；打印隐藏。
-   html[data-live-bg-quiet='home'] 由 S9.syncLiveBg() 在 home 板写入：首屏自带传播模拟，
-   首页收起与示意同构的轨道 / 弧线 / 扫描 / 脉冲 / 台站 / 流星 / 换页脉冲，只留星空、呼吸星点与地球地平线。
-   时长取 tokens.css 的 --dur-live-*，与产品同名 token 取值一致。 */
+   html[data-live-bg-pref] 是设置抽屉偏好（auto / full / off）：full 全开；lite 留静层（星空、呼吸星点、
+   地球地平线含经线、波段标尺与台站光点）、台站电报灯与前两条弧线，更慢更淡；static 整层不画
+   （偏好关闭、动效降级 / 系统减少动效、做题板）。浅色隐藏静态星空底点，其余动态层改用提亮墨线与小点
+   保留（不做大面积辉光）；打印隐藏。
+   html[data-live-bg-quiet='home'] 由 S9.syncLiveBg() 在 home 板写入：首屏自带传播模拟，首页收起与示意同构的
+   轨道 / 弧线 / 扫描 / 脉冲 / 台站 / 流星 / 调谐游标 / 换页脉冲，只留星空、呼吸星点、地球地平线（含经线）
+   与静态波段标尺。时长取 tokens.css 的 --dur-live-*（含 --dur-live-cw / --dur-live-ruler），与产品同名 token 取值一致。 */
 .s9-live-bg { display: none; }
 /* 构图单位：竖屏按 1vw 缩放（弧线不随长屏拉大），超宽 / 矮窗口用 1.6vh 封顶，
    保证最高一条弧线（44u）仍落在视口内；地球圆、内圈、弧线与脉冲锚点都按它换算。 */
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg {
   --live-u: min(1vw, 1.6vh);
+  /* 波段标尺 / 调谐游标的墨色：暗色压淡，浅色在下方提亮。 */
+  --live-ruler-tick: color-mix(in srgb, var(--blue) 26%, transparent);
+  --live-ruler-major: color-mix(in srgb, var(--blue) 42%, transparent);
+  --live-ruler-base: color-mix(in srgb, var(--blue) 24%, transparent);
+  --live-ruler-cursor: color-mix(in srgb, var(--blue) 60%, transparent);
   display: block;
   position: fixed;
   inset: 0;
@@ -370,6 +376,134 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::before {
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-earth::after {
   inset: calc(8.5 * var(--live-u));
   border: 1px solid color-mix(in srgb, var(--blue) 18%, transparent);
+}
+
+/* 经线：地球圆内两条静态经线椭圆，顶部在视口里交汇成球面经纬网，零动画；
+   轻动档保留，浅色改用提亮墨线。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-meridian {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border: 1px solid;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-meridian[data-meridian='a'] {
+  width: 34%;
+  border-color: color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-meridian[data-meridian='b'] {
+  width: 68%;
+  border-color: color-mix(in srgb, var(--violet) 13%, transparent);
+}
+
+/* 灰线（晨昏带）：贴着地球地平线的一圈宽而淡的蓝紫大气辉光（与地球圆同心，圆环 100u），
+   圆心沉在视口下方，只露出地平线上方的一小段；其上再叠一段更亮的软斑沿地平线 420s
+   极慢左右平移（只走 transform），像昼夜交界的 twilight 带扫过地平面；整圈 420s 极慢明暗呼吸。
+   只在完整档，首页与轻动档收起，浅色压低强度。
+   嵌套在 `.s9-live-earth` 内（与产品同构），有效不透明度会被父级 opacity 再乘一次
+   （暗 .82 / 浅 .72）：.55–.95 实际约 .45–.78（暗）/ .40–.68（浅）。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-greyline {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(26 * var(--live-u));
+  background: radial-gradient(
+    circle at 50% calc(100% + 88 * var(--live-u)),
+    transparent calc(95 * var(--live-u)),
+    color-mix(in srgb, var(--blue) 11%, transparent) calc(97 * var(--live-u)),
+    color-mix(in srgb, var(--violet) 18%, transparent) calc(100 * var(--live-u)),
+    color-mix(in srgb, var(--blue) 12%, transparent) calc(103 * var(--live-u)),
+    transparent calc(108 * var(--live-u))
+  );
+  opacity: .55;
+  animation: s9-live-greyline var(--dur-live-greyline) var(--ease) infinite alternate;
+}
+
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-greyline::before {
+  content: "";
+  position: absolute;
+  bottom: calc(8 * var(--live-u));
+  left: 37%;
+  width: 26vw;
+  height: calc(8 * var(--live-u));
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--blue) 17%, transparent),
+    transparent 72%
+  );
+  transform: translateX(-12vw);
+  animation: s9-live-greyline-move var(--dur-live-greyline) var(--ease) infinite alternate;
+}
+
+@keyframes s9-live-greyline {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: .95;
+  }
+}
+
+@keyframes s9-live-greyline-move {
+  from {
+    transform: translateX(-12vw);
+  }
+
+  to {
+    transform: translateX(12vw);
+  }
+}
+
+/* 波段标尺：导航下方留白带里一条无数字的均分刻度尺（长 / 短刻线与基线三层渐变），
+   只画刻度不写频率；放在页首留白（地平线在内容密集页面会被卡片遮住），静态、零动画，轻动档保留。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg::before {
+  content: "";
+  position: absolute;
+  top: 64px;
+  left: 18%;
+  width: 64%;
+  height: 9px;
+  background-image:
+    repeating-linear-gradient(to right, var(--live-ruler-tick) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(to right, var(--live-ruler-major) 0 1px, transparent 1px 140px),
+    linear-gradient(to right, var(--live-ruler-base), var(--live-ruler-base));
+  background-position: left bottom, left bottom, left bottom;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-size: 100% 4px, 100% 9px, 100% 1px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* 调谐游标：1px 竖线沿标尺左右缓移（240s 一个来回），只走 transform；
+   只在完整档，首页与轻动档收起。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-bg::after {
+  content: "";
+  position: absolute;
+  top: 64px;
+  left: 18%;
+  width: 64%;
+  height: 12px;
+  border-left: 1px solid var(--live-ruler-cursor);
+  opacity: .68;
+  transform: translateX(0);
+  animation: s9-live-ruler var(--dur-live-ruler) var(--ease) infinite alternate;
+  animation-delay: -75s;
+}
+
+@keyframes s9-live-ruler {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* 电离层弧线：基类取第一条（a）的时长与延迟，三条变体各自声明高度、色值与垂直位置。 */
@@ -479,7 +613,67 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c']
   100% { offset-distance: 100%; opacity: 0; }
 }
 
-/* 轻动档：留静层与前两条弧线，放慢并压淡；去掉第三条、轨道、扫描与脉冲。 */
+/* 弧顶反射节点：三条弧各在顶心挂一颗 4px 节点，与亮迹同周期（12 / 15 / 18s）在
+   亮迹经过弧顶（动画 50%）时亮一下，只动 opacity；绑在 offset-path 的 @supports 里，
+   不支持时与亮迹一起不画，轻动档隐藏，浅色改提亮墨线、去辉光。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a']::after,
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b']::after,
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c']::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  opacity: .22;
+}
+
+@supports (offset-path: ellipse(1px 1px at 50% 50%)) {
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a']::after,
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b']::after,
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c']::after {
+    animation: s9-live-node var(--dur-live-signal-a) linear infinite;
+  }
+
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a']::after {
+    background: color-mix(in srgb, var(--blue) 84%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 55%, transparent);
+    animation-delay: -2s;
+  }
+
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b']::after {
+    background: color-mix(in srgb, var(--violet) 84%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--violet) 55%, transparent);
+    animation-duration: var(--dur-live-signal-b);
+    animation-delay: -8s;
+  }
+
+  html[data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c']::after {
+    background: color-mix(in srgb, var(--blue) 78%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 50%, transparent);
+    animation-duration: var(--dur-live-signal-c);
+    animation-delay: -13s;
+  }
+}
+
+@keyframes s9-live-node {
+  0%, 44% {
+    opacity: .22;
+  }
+
+  50% {
+    opacity: .95;
+  }
+
+  56%, 100% {
+    opacity: .22;
+  }
+}
+
+/* 轻动档：留静层（含经线与波段标尺）与前两条弧线、台站电报灯，放慢并压淡；
+   去掉第三条、反射节点、轨道、扫描与脉冲、调谐游标。 */
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='a'],
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b'] {
@@ -488,6 +682,11 @@ html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b'] {
 }
 
 html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='c'],
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='a']::after,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='b']::after,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-trace[data-trace='c']::after,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-bg::after,
+html[data-anim='on'][data-live-bg='lite'] .s9-live-greyline,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-station::after,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-meteor,
 html[data-anim='on'][data-live-bg='lite'] .s9-live-orbit,
@@ -643,7 +842,7 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-ping[data-ping='b'] {
   100% { transform: scale(2.6); opacity: 0; }
 }
 
-/* 台站光点与沿地平线缓移的微光：lite 档只留光点，微光隐藏。 */
+/* 台站光点与沿地平线缓移的微光：lite 档只留光点与电报灯，微光隐藏。 */
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-station {
   position: absolute;
   bottom: calc(12 * var(--live-u));
@@ -656,6 +855,100 @@ html[data-anim='on']:not([data-live-bg='static']) .s9-live-station {
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent),
     0 0 10px color-mix(in srgb, var(--blue) 35%, transparent);
+}
+
+/* 高空 CQ 信标灯：放在右上留白（页眉与侧边留白也能看见），与台站电报灯同频按 CQ
+   点划节奏闪烁；轻动档保留、首页收起。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-beacon {
+  position: absolute;
+  top: 12vh;
+  right: 4vw;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--violet) 92%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--violet) 60%, transparent);
+  opacity: 0;
+  animation: s9-live-cw var(--dur-live-cw) linear infinite;
+}
+
+/* 台站电报灯：与台站光点重合的灯珠按 CQ（-.-. --.-）点划节奏每 20s 闪一轮
+   （前 45% 发报、后 55% 静默），只动 opacity；完整与轻动档都亮，浅色改提亮紫墨、去辉光。 */
+html[data-anim='on']:not([data-live-bg='static']) .s9-live-station::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--violet) 88%, transparent);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--violet) 55%, transparent);
+  opacity: 0;
+  animation: s9-live-cw var(--dur-live-cw) linear infinite;
+}
+
+@keyframes s9-live-cw {
+  0%, 4.999% {
+    opacity: 1;
+  }
+
+  5%, 6.666% {
+    opacity: 0;
+  }
+
+  6.667%, 8.332% {
+    opacity: 1;
+  }
+
+  8.333%, 9.999% {
+    opacity: 0;
+  }
+
+  10%, 14.999% {
+    opacity: 1;
+  }
+
+  15%, 16.666% {
+    opacity: 0;
+  }
+
+  16.667%, 18.332% {
+    opacity: 1;
+  }
+
+  18.333%, 23.332% {
+    opacity: 0;
+  }
+
+  23.333%, 28.333% {
+    opacity: 1;
+  }
+
+  28.334%, 29.999% {
+    opacity: 0;
+  }
+
+  30%, 34.999% {
+    opacity: 1;
+  }
+
+  35%, 36.666% {
+    opacity: 0;
+  }
+
+  36.667%, 38.333% {
+    opacity: 1;
+  }
+
+  38.334%, 39.999% {
+    opacity: 0;
+  }
+
+  40%, 44.999% {
+    opacity: 1;
+  }
+
+  45%, 100% {
+    opacity: 0;
+  }
 }
 
 html[data-anim='on']:not([data-live-bg='static']) .s9-live-station::after {
@@ -759,6 +1052,72 @@ html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-e
   border-color: color-mix(in srgb, var(--blue) 18%, transparent);
 }
 
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-meridian[data-meridian='a'] {
+  border-color: color-mix(in srgb, var(--blue) 24%, transparent);
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-meridian[data-meridian='b'] {
+  border-color: color-mix(in srgb, var(--violet) 20%, transparent);
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-greyline {
+  background: radial-gradient(
+    circle at 50% calc(100% + 88 * var(--live-u)),
+    transparent calc(95 * var(--live-u)),
+    color-mix(in srgb, var(--blue) 7%, transparent) calc(97 * var(--live-u)),
+    color-mix(in srgb, var(--violet) 11%, transparent) calc(100 * var(--live-u)),
+    color-mix(in srgb, var(--blue) 8%, transparent) calc(103 * var(--live-u)),
+    transparent calc(108 * var(--live-u))
+  );
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-greyline::before {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--blue) 10%, transparent),
+    transparent 72%
+  );
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-bg {
+  --live-ruler-tick: color-mix(in srgb, var(--blue) 38%, transparent);
+  --live-ruler-major: color-mix(in srgb, var(--blue) 54%, transparent);
+  --live-ruler-base: color-mix(in srgb, var(--blue) 42%, transparent);
+  --live-ruler-cursor: color-mix(in srgb, var(--blue) 72%, transparent);
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-bg::after {
+  opacity: .78;
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-beacon {
+  background: color-mix(in srgb, var(--violet) 78%, transparent);
+  box-shadow: none;
+}
+
+html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-station::before {
+  background: color-mix(in srgb, var(--violet) 78%, transparent);
+  box-shadow: none;
+}
+
+/* 浅色节点同样绑在 offset-path 门控里：不支持时暗色没有背景、浅色也不上色，才真正「与亮迹一起不画」。 */
+@supports (offset-path: ellipse(1px 1px at 50% 50%)) {
+  html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a']::after {
+    background: color-mix(in srgb, var(--blue) 68%, transparent);
+    box-shadow: none;
+  }
+
+  html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='b']::after {
+    background: color-mix(in srgb, var(--violet) 68%, transparent);
+    box-shadow: none;
+  }
+
+  html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='c']::after {
+    background: color-mix(in srgb, var(--blue) 60%, transparent);
+    box-shadow: none;
+  }
+}
+
 /* 浅色纸面：细线和小点全部保留，改用更实的蓝 / 紫墨色补足亮底对比。 */
 html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace { opacity: .82; }
 html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-trace[data-trace='a'] { border-top-color: color-mix(in srgb, var(--blue) 46%, transparent); }
@@ -805,8 +1164,12 @@ html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-p
 html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-burst { border-color: color-mix(in srgb, var(--blue) 68%, transparent); }
 html[data-theme='light'][data-anim='on']:not([data-live-bg='static']) .s9-live-burst::after { border-color: color-mix(in srgb, var(--blue) 46%, transparent); }
 
-/* 首页首屏自带可交互传播模拟：与产品同口径，home 板收起与示意同构的层，只留星空、呼吸星点与地球地平线。
+/* 首页首屏自带可交互传播模拟：与产品同口径，home 板收起与示意同构的层，只留星空、呼吸星点、
+   地球地平线（含经线）与静态波段标尺（调谐游标也收起）。
    属性由 S9.syncLiveBg() 按当前板写（html[data-live-bg-quiet='home']），其它板照常全开。 */
+html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-bg::after,
+html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-beacon,
+html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-greyline,
 html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-trace,
 html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-orbit,
 html[data-anim='on']:not([data-live-bg='static'])[data-live-bg-quiet='home'] .s9-live-sweep,

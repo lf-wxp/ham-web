@@ -5,10 +5,12 @@
    `#route-content` 之外（不随换页重建、不跟路由入场动画）。
 
    画面：上方稀疏星点（其中三颗缓慢呼吸）与两条绕地轨道上的卫星（一条圆轨、一条更扁的椭圆反向轨），
-   底部一条超大半径的 1px 地球地平线（附两道内圈纬线），地平线上方是三条电离层弧线
-   （三条弧上各有一段短亮迹沿弧滑行）、一条 SDR 瀑布扫描线、地平线上某点的台站光点与
-   沿地平线缓移的微光、从该点向上扩散的两圈信标脉冲、一条偶发流星，以及换页时从同一点放出的
-   一圈一次性脉冲 —— 表达「无线电从地面通到全球与太空」。
+   底部一条超大半径的 1px 地球地平线（附两道内圈纬线与两条经线），地平线上方是三条电离层弧线
+   （三条弧上各有一段短亮迹沿弧滑行，弧顶有一枚随亮迹经过亮起的反射节点）、一条 SDR 瀑布扫描线、
+   导航下方留白带里一条无数字的波段标尺与左右缓移的调谐游标、贴地平线的灰线（晨昏带）同心大气辉光与缓移亮斑、
+   地平线上某点的台站光点与按 CQ 点划节奏闪烁的电报灯（右上留白另有一颗同频的高空 CQ 信标灯）、
+   沿地平线缓移的微光、从该点向上扩散的两圈信标脉冲、一条偶发流星，以及换页时从同一点放出的一圈一次性脉冲 ——
+   表达「无线电从地面通到全球与太空」。
 
    设计口径（改之前先读 `docs/ui/modern.md` §3「动态背景」）：
    - 星空、地球地平线与内圈纬线全部静态：大面积逐帧合成最费电；
@@ -20,10 +22,12 @@
      留给主 CTA 与「当前位置」；
    - 档位由 `<html data-live-bg>` 决定（控制器按设备、电量、省流、动效偏好解析，
      纯逻辑在 `ham_web_core::live_bg`）：`static` 整层不画、`lite` 留静层（星空 + 呼吸星点 +
-     地球地平线 + 台站光点）+ 前两条弧线（含亮迹）、`full` 全开（含第三条弧、第二轨道与全部亮迹）；
+     地球地平线（含经线）+ 波段标尺 + 台站光点）+ 台站电报灯与高空信标灯 + 前两条弧线（含亮迹）、`full` 全开
+     （含第三条弧、第二轨道、全部亮迹 / 反射节点与调谐游标）；
      浅色隐藏静态星空底点，其余动态层保留并改用提亮墨线与小点（不做大面积辉光）；
      做题页（`body[data-page-mode]`）、打印、系统减少动态效果一律不画；
-     首页（`html[data-live-bg-quiet="home"]`）收起与首屏传播模拟同构的层，只留星空、呼吸星点与地球地平线；
+     首页（`html[data-live-bg-quiet="home"]`）收起与首屏传播模拟同构的层与调谐游标，只留星空、
+     呼吸星点、地球地平线（含经线）与静态波段标尺；
    - 页面不可见时控制器挂 `data-live-bg-paused`，循环动画（含伪元素的轨道点 / 弧线亮迹）统一暂停；
    - 换页时路由过渡挂 `data-live-bg-burst`，`.md-live-burst` 从台站锚点播一圈一次性脉冲（约 1.1s），
      首屏与首页不写；静默 / 做题页 / 减少动效不播（浅色照常播）。
@@ -33,6 +37,11 @@
    保证最高一条弧线（44u）仍落在视口内；地球圆、内圈、弧线与脉冲锚点都按它换算。 */
 html[data-ui-style="modern"] .md-live-bg {
   --md-live-u: min(1vw, 1.6vh);
+  /* 波段标尺 / 调谐游标的墨色：暗色压淡，浅色在下方提亮。 */
+  --md-live-ruler-tick: color-mix(in srgb, var(--md-blue) 26%, transparent);
+  --md-live-ruler-major: color-mix(in srgb, var(--md-blue) 42%, transparent);
+  --md-live-ruler-base: color-mix(in srgb, var(--md-blue) 24%, transparent);
+  --md-live-ruler-cursor: color-mix(in srgb, var(--md-blue) 60%, transparent);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -141,6 +150,135 @@ html[data-ui-style="modern"] .md-live-earth::before {
 html[data-ui-style="modern"] .md-live-earth::after {
   inset: calc(8.5 * var(--md-live-u));
   border: 1px solid color-mix(in srgb, var(--md-blue) 18%, transparent);
+}
+
+/* 经线：地球圆内两条静态经线椭圆，顶部在视口里交汇成球面经纬网，零动画；
+   轻动档保留，浅色改用提亮墨线。 */
+html[data-ui-style="modern"] .md-live-meridian {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border: 1px solid;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+html[data-ui-style="modern"] .md-live-meridian[data-meridian="a"] {
+  width: 34%;
+  border-color: color-mix(in srgb, var(--md-blue) 16%, transparent);
+}
+
+html[data-ui-style="modern"] .md-live-meridian[data-meridian="b"] {
+  width: 68%;
+  border-color: color-mix(in srgb, var(--md-violet) 13%, transparent);
+}
+
+/* 灰线（晨昏带）：贴着地球地平线的一圈宽而淡的蓝紫大气辉光（与地球圆同心，圆环 100u），
+   圆心沉在视口下方，只露出地平线上方的一小段；其上再叠一段更亮的软斑沿地平线 420s
+   极慢左右平移（只走 transform），像昼夜交界的 twilight 带扫过地平面；整圈 420s 极慢明暗呼吸。
+   只在完整档，首页与轻动档收起，浅色压低强度。
+   嵌套在 `.md-live-earth` 内（避免根子项增多导致 `view!` 展开膨胀 wasm），有效不透明度会被
+   父级 opacity 再乘一次（暗 .82 / 浅 .72）：.55–.95 实际约 .45–.78（暗）/ .40–.68（浅）。 */
+html[data-ui-style="modern"] .md-live-greyline {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(26 * var(--md-live-u));
+  background: radial-gradient(
+    circle at 50% calc(100% + 88 * var(--md-live-u)),
+    transparent calc(95 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-blue) 11%, transparent) calc(97 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-violet) 18%, transparent) calc(100 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-blue) 12%, transparent) calc(103 * var(--md-live-u)),
+    transparent calc(108 * var(--md-live-u))
+  );
+  opacity: .55;
+  animation: md-live-greyline 420s var(--md-ease) infinite alternate;
+}
+
+html[data-ui-style="modern"] .md-live-greyline::before {
+  content: "";
+  position: absolute;
+  bottom: calc(8 * var(--md-live-u));
+  left: 37%;
+  width: 26vw;
+  height: calc(8 * var(--md-live-u));
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--md-blue) 17%, transparent),
+    transparent 72%
+  );
+  transform: translateX(-12vw);
+  animation: md-live-greyline-move 420s var(--md-ease) infinite alternate;
+}
+
+@keyframes md-live-greyline {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: .95;
+  }
+}
+
+@keyframes md-live-greyline-move {
+  from {
+    transform: translateX(-12vw);
+  }
+
+  to {
+    transform: translateX(12vw);
+  }
+}
+
+/* 波段标尺：导航下方留白带里一条无数字的均分刻度尺（长 / 短刻线与基线三层渐变），
+   只画刻度不写频率，避免被当成可读数据或控件；放在页首留白（地平线在内容密集页面会被卡片遮住），
+   静态、零动画，轻动档保留。 */
+html[data-ui-style="modern"] .md-live-bg::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--md-nav-h) + 4px);
+  left: 18%;
+  width: 64%;
+  height: 9px;
+  background-image:
+    repeating-linear-gradient(to right, var(--md-live-ruler-tick) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(to right, var(--md-live-ruler-major) 0 1px, transparent 1px 140px),
+    linear-gradient(to right, var(--md-live-ruler-base), var(--md-live-ruler-base));
+  background-position: left bottom, left bottom, left bottom;
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-size: 100% 4px, 100% 9px, 100% 1px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* 调谐游标：1px 竖线沿标尺左右缓移（240s 一个来回），只走 transform；
+   只在完整档，首页与轻动档收起。 */
+html[data-ui-style="modern"] .md-live-bg::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--md-nav-h) + 4px);
+  left: 18%;
+  width: 64%;
+  height: 12px;
+  border-left: 1px solid var(--md-live-ruler-cursor);
+  opacity: .68;
+  transform: translateX(0);
+  animation: md-live-ruler 240s var(--md-ease) infinite alternate;
+  animation-delay: -75s;
+}
+
+@keyframes md-live-ruler {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* 电离层弧线：地平线上方的宽而扁的椭圆上沿（1px 边框），像被电离层反射回来的天波。
@@ -264,6 +402,65 @@ html[data-ui-style="modern"] .md-live-trace[data-trace="c"]::before {
   100% {
     offset-distance: 100%;
     opacity: 0;
+  }
+}
+
+/* 弧顶反射节点：三条弧各在顶心挂一颗 4px 节点，与亮迹同周期（12 / 15 / 18s）在
+   亮迹经过弧顶（动画 50%）时亮一下，只动 opacity；绑在 offset-path 的 @supports 里，
+   不支持时与亮迹一起不画，轻动档隐藏，浅色改提亮墨线、去辉光。 */
+html[data-ui-style="modern"] .md-live-trace[data-trace="a"]::after,
+html[data-ui-style="modern"] .md-live-trace[data-trace="b"]::after,
+html[data-ui-style="modern"] .md-live-trace[data-trace="c"]::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  opacity: .22;
+}
+
+@supports (offset-path: ellipse(1px 1px at 50% 50%)) {
+  html[data-ui-style="modern"] .md-live-trace[data-trace="a"]::after,
+  html[data-ui-style="modern"] .md-live-trace[data-trace="b"]::after,
+  html[data-ui-style="modern"] .md-live-trace[data-trace="c"]::after {
+    animation: md-live-node 12s linear infinite;
+  }
+
+  html[data-ui-style="modern"] .md-live-trace[data-trace="a"]::after {
+    background: color-mix(in srgb, var(--md-blue) 84%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-blue) 55%, transparent);
+    animation-delay: -2s;
+  }
+
+  html[data-ui-style="modern"] .md-live-trace[data-trace="b"]::after {
+    background: color-mix(in srgb, var(--md-violet) 84%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-violet) 55%, transparent);
+    animation-duration: 15s;
+    animation-delay: -8s;
+  }
+
+  html[data-ui-style="modern"] .md-live-trace[data-trace="c"]::after {
+    background: color-mix(in srgb, var(--md-blue) 78%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--md-blue) 50%, transparent);
+    animation-duration: 18s;
+    animation-delay: -13s;
+  }
+}
+
+@keyframes md-live-node {
+  0%, 44% {
+    opacity: .22;
+  }
+
+  50% {
+    opacity: .95;
+  }
+
+  56%, 100% {
+    opacity: .22;
   }
 }
 
@@ -472,6 +669,100 @@ html[data-ui-style="modern"] .md-live-station {
     0 0 10px color-mix(in srgb, var(--md-blue) 35%, transparent);
 }
 
+/* 台站电报灯：与台站光点重合的灯珠按 CQ（-.-. --.-）点划节奏每 20s 闪一轮
+   （前 45% 发报、后 55% 静默），只动 opacity；完整与轻动档都亮，浅色改提亮紫墨、去辉光。 */
+/* 高空 CQ 信标灯：放在右上留白（页眉与侧边留白也能看见），与台站电报灯同频按 CQ
+   点划节奏闪烁，让「无线电在发报」在内容密集的页面首屏也读得到；轻动档保留、首页收起。 */
+html[data-ui-style="modern"] .md-live-beacon {
+  position: absolute;
+  top: 12vh;
+  right: 4vw;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--md-violet) 92%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--md-violet) 60%, transparent);
+  opacity: 0;
+  animation: md-live-cw 20s linear infinite;
+}
+
+html[data-ui-style="modern"] .md-live-station::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--md-violet) 88%, transparent);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--md-violet) 55%, transparent);
+  opacity: 0;
+  animation: md-live-cw 20s linear infinite;
+}
+
+@keyframes md-live-cw {
+  0%, 4.999% {
+    opacity: 1;
+  }
+
+  5%, 6.666% {
+    opacity: 0;
+  }
+
+  6.667%, 8.332% {
+    opacity: 1;
+  }
+
+  8.333%, 9.999% {
+    opacity: 0;
+  }
+
+  10%, 14.999% {
+    opacity: 1;
+  }
+
+  15%, 16.666% {
+    opacity: 0;
+  }
+
+  16.667%, 18.332% {
+    opacity: 1;
+  }
+
+  18.333%, 23.332% {
+    opacity: 0;
+  }
+
+  23.333%, 28.333% {
+    opacity: 1;
+  }
+
+  28.334%, 29.999% {
+    opacity: 0;
+  }
+
+  30%, 34.999% {
+    opacity: 1;
+  }
+
+  35%, 36.666% {
+    opacity: 0;
+  }
+
+  36.667%, 38.333% {
+    opacity: 1;
+  }
+
+  38.334%, 39.999% {
+    opacity: 0;
+  }
+
+  40%, 44.999% {
+    opacity: 1;
+  }
+
+  45%, 100% {
+    opacity: 0;
+  }
+}
+
 html[data-ui-style="modern"] .md-live-station::after {
   content: "";
   position: absolute;
@@ -584,9 +875,9 @@ html[data-ui-style="modern"][data-live-bg-burst] .md-live-burst::after {
   }
 }
 
-/* 档位：静默整层不画；轻动留静层（星空、呼吸星点、地球地平线与台站光点）与前两条弧线、
-   放慢压淡，无轨道 / 扫描 / 脉冲 / 流星 / 台站微光；浅色隐藏静态星空底点，其余动态层
-   改用提亮墨线与小点保留（不做大面积辉光）。 */
+/* 档位：静默整层不画；轻动留静层（星空、呼吸星点、地球地平线含经线、波段标尺、台站光点）
+   与前两条弧线、台站电报灯，放慢压淡，无轨道 / 扫描 / 脉冲 / 台站微光 / 流星 / 调谐游标 /
+   弧顶反射节点；浅色隐藏静态星空底点，其余动态层改用提亮墨线与小点保留（不做大面积辉光）。 */
 html[data-ui-style="modern"][data-live-bg="static"] .md-live-bg {
   display: none;
 }
@@ -597,6 +888,11 @@ html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace {
 }
 
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="c"],
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="a"]::after,
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="b"]::after,
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-trace[data-trace="c"]::after,
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-bg::after,
+html[data-ui-style="modern"][data-live-bg="lite"] .md-live-greyline,
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-station::after,
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-meteor,
 html[data-ui-style="modern"][data-live-bg="lite"] .md-live-orbit,
@@ -621,6 +917,72 @@ html[data-ui-style="modern"]:not(.dark) .md-live-earth::before {
 
 html[data-ui-style="modern"]:not(.dark) .md-live-earth::after {
   border-color: color-mix(in srgb, var(--md-blue) 18%, transparent);
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-meridian[data-meridian="a"] {
+  border-color: color-mix(in srgb, var(--md-blue) 24%, transparent);
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-meridian[data-meridian="b"] {
+  border-color: color-mix(in srgb, var(--md-violet) 20%, transparent);
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-greyline {
+  background: radial-gradient(
+    circle at 50% calc(100% + 88 * var(--md-live-u)),
+    transparent calc(95 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-blue) 7%, transparent) calc(97 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-violet) 11%, transparent) calc(100 * var(--md-live-u)),
+    color-mix(in srgb, var(--md-blue) 8%, transparent) calc(103 * var(--md-live-u)),
+    transparent calc(108 * var(--md-live-u))
+  );
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-greyline::before {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--md-blue) 10%, transparent),
+    transparent 72%
+  );
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-bg {
+  --md-live-ruler-tick: color-mix(in srgb, var(--md-blue) 38%, transparent);
+  --md-live-ruler-major: color-mix(in srgb, var(--md-blue) 54%, transparent);
+  --md-live-ruler-base: color-mix(in srgb, var(--md-blue) 42%, transparent);
+  --md-live-ruler-cursor: color-mix(in srgb, var(--md-blue) 72%, transparent);
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-bg::after {
+  opacity: .78;
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-beacon {
+  background: color-mix(in srgb, var(--md-violet) 78%, transparent);
+  box-shadow: none;
+}
+
+html[data-ui-style="modern"]:not(.dark) .md-live-station::before {
+  background: color-mix(in srgb, var(--md-violet) 78%, transparent);
+  box-shadow: none;
+}
+
+/* 浅色节点同样绑在 offset-path 门控里：不支持时暗色没有背景、浅色也不上色，才真正「与亮迹一起不画」。 */
+@supports (offset-path: ellipse(1px 1px at 50% 50%)) {
+  html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="a"]::after {
+    background: color-mix(in srgb, var(--md-blue) 68%, transparent);
+    box-shadow: none;
+  }
+
+  html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="b"]::after {
+    background: color-mix(in srgb, var(--md-violet) 68%, transparent);
+    box-shadow: none;
+  }
+
+  html[data-ui-style="modern"]:not(.dark) .md-live-trace[data-trace="c"]::after {
+    background: color-mix(in srgb, var(--md-blue) 60%, transparent);
+    box-shadow: none;
+  }
 }
 
 /* 浅色纸面：细线和小点全部保留，改用更实的蓝 / 紫墨色补足亮底对比；线条本身仍不铺底。 */
@@ -695,8 +1057,12 @@ html[data-ui-style="modern"]:not(.dark) .md-live-burst::after {
 }
 
 /* 首页首屏自带可交互传播模拟（电离层弧线、轨道环、台站信标脉冲）：与示意同构的站点动态背景层
-   在首页收起，避免两套圆环 / 弧线 / 光点叠在同一个首屏里；只留星空、呼吸星点与地球地平线。
+   在首页收起，避免两套圆环 / 弧线 / 光点叠在同一个首屏里；只留星空、呼吸星点、地球地平线
+   （含经线）与静态波段标尺，调谐游标也收起。
    属性由 `LiveBackground` 按路由写（`data-live-bg-quiet="home"`），不改写档位，其它页照常全开。 */
+html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-bg::after,
+html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-beacon,
+html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-greyline,
 html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-trace,
 html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-orbit,
 html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-sweep,
@@ -708,11 +1074,19 @@ html[data-ui-style="modern"][data-live-bg-quiet="home"] .md-live-burst {
 }
 
 /* 页面不可见（tab 切后台 / 最小化）：控制器挂上属性，全部循环停在当前帧。 */
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-bg::after,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="a"]::before,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="b"]::before,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="c"]::before,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="a"]::after,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="b"]::after,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-trace[data-trace="c"]::after,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-twinkle,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-beacon,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-greyline,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-greyline::before,
+html[data-ui-style="modern"][data-live-bg-paused] .md-live-station::before,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-station::after,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-meteor,
 html[data-ui-style="modern"][data-live-bg-paused] .md-live-orbit,

@@ -240,6 +240,9 @@
   --dur-live-twinkle-c: 17s;
   --dur-live-ground: 120s;
   --dur-live-meteor: 55s;
+  --dur-live-cw: 20s;
+  --dur-live-ruler: 240s;
+  --dur-live-greyline: 420s;
   --dur-live-burst-gap: 160ms;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --tower-glow: rgba(111, 140, 255, .14);

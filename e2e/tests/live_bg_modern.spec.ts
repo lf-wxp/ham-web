@@ -57,7 +57,7 @@ async function waitBurstIdle(page: Page) {
   );
 }
 
-/** 第二轨道卫星点与主弧亮迹（伪元素）的动画状态与 offset-path 几何。 */
+/** 第二轨道卫星点、主弧亮迹、弧顶反射节点、台站电报灯、调谐游标与波段标尺（伪元素）的动画状态与几何。 */
 async function liveBgFx(page: Page) {
   return page.evaluate(() => {
     const style = (selector: string, pseudo: string) => {
@@ -67,11 +67,29 @@ async function liveBgFx(page: Page) {
     const a = style(".md-live-trace[data-trace='a']", "::before");
     const b = style(".md-live-trace[data-trace='b']", "::before");
     const c = style(".md-live-trace[data-trace='c']", "::before");
+    const node = style(".md-live-trace[data-trace='a']", "::after");
+    const cw = style(".md-live-station", "::before");
+    const beaconEl = document.querySelector(".md-live-beacon");
+    const beacon = beaconEl ? getComputedStyle(beaconEl) : null;
+    const greylineEl = document.querySelector(".md-live-greyline");
+    const greyline = greylineEl ? getComputedStyle(greylineEl) : null;
+    const greylineMove = greylineEl ? getComputedStyle(greylineEl, "::before") : null;
+    const layer = style(".md-live-bg", "::after");
+    const ruler = style(".md-live-bg", "::before");
     const orbitB = style(".md-live-orbit[data-orbit='b']", "::after");
     return {
       signalA: a ? { name: a.animationName, play: a.animationPlayState, path: a.getPropertyValue("offset-path") } : null,
       signalB: b ? { name: b.animationName, play: b.animationPlayState, path: b.getPropertyValue("offset-path") } : null,
       signalC: c ? c.animationName : null,
+      nodeA: node ? { name: node.animationName, play: node.animationPlayState } : null,
+      cw: cw ? { name: cw.animationName, play: cw.animationPlayState } : null,
+      beacon: beacon ? { name: beacon.animationName, play: beacon.animationPlayState } : null,
+      greyline: greyline ? { name: greyline.animationName, play: greyline.animationPlayState } : null,
+      greylineMove: greylineMove
+        ? { name: greylineMove.animationName, play: greylineMove.animationPlayState }
+        : null,
+      cursor: layer ? { name: layer.animationName, play: layer.animationPlayState, display: layer.display } : null,
+      ruler: ruler ? { content: ruler.content, display: ruler.display } : null,
       orbitB: orbitB
         ? { name: orbitB.animationName, play: orbitB.animationPlayState, path: orbitB.getPropertyValue("offset-path") }
         : null,
@@ -89,11 +107,15 @@ test("动态背景：默认完整档，切换静默写入存储并在刷新后�
   await expect(page.locator(".md-live-stars")).toBeVisible();
   await expect(page.locator(".md-live-twinkle")).toHaveCount(3);
   await expect(page.locator(".md-live-earth")).toBeVisible();
+  await expect(page.locator(".md-live-meridian")).toHaveCount(2);
+  await expect(page.locator(".md-live-meridian").first()).toBeVisible();
   await expect(page.locator(".md-live-orbit").first()).toBeVisible();
   await expect(page.locator(".md-live-orbit[data-orbit='b']")).toBeVisible();
   await expect(page.locator(".md-live-ping")).toHaveCount(2);
   await expect(page.locator(".md-live-station")).toBeVisible();
   await expect(page.locator(".md-live-meteor")).toBeVisible();
+  await expect(page.locator(".md-live-beacon")).toHaveCount(1);
+  await expect(page.locator(".md-live-greyline")).toHaveCount(1);
   await expect(page.locator(".md-live-burst")).toHaveCount(1);
   expect(await burstAttr(page)).toBe(false);
   expect(await burstStarts(page)).toBe(0);
@@ -132,7 +154,7 @@ test("动态背景：系统减少动态效果时默认静默且换页不触发�
   expect(await burstStarts(page)).toBe(0);
 });
 
-test("动态背景：首页收起与传播模拟同构的层，只留星空、呼吸星点与地球地平线", async ({ page }) => {
+test("动态背景：首页收起与传播模拟同构的层，只留星空、呼吸星点、地球地平线与波段标尺", async ({ page }) => {
   await seedModern(page);
   await page.goto("/");
   const html = page.locator("html");
@@ -141,12 +163,25 @@ test("动态背景：首页收起与传播模拟同构的层，只留星空、�
   await expect(page.locator(".md-live-stars")).toBeVisible();
   await expect(page.locator(".md-live-twinkle").first()).toBeVisible();
   await expect(page.locator(".md-live-earth")).toBeVisible();
+  await expect(page.locator(".md-live-meridian")).toHaveCount(2);
+  await expect(page.locator(".md-live-meridian").first()).toBeVisible();
+  const homePseudo = await page.evaluate(() => {
+    const layer = document.querySelector(".md-live-bg");
+    if (!layer) throw new Error("找不到动态背景层");
+    return {
+      ruler: getComputedStyle(layer, "::before").display,
+      cursor: getComputedStyle(layer, "::after").display,
+    };
+  });
+  expect(homePseudo).toEqual({ ruler: "block", cursor: "none" });
   for (const sel of [
     ".md-live-trace",
     ".md-live-orbit",
     ".md-live-sweep",
     ".md-live-ping",
     ".md-live-station",
+    ".md-live-beacon",
+    ".md-live-greyline",
     ".md-live-meteor",
     ".md-live-burst",
   ]) {
@@ -177,20 +212,29 @@ test("动态背景：浅色保留墨线与小点，只隐藏静态星空底点�
   const display = await page.evaluate(() => {
     const pick = (selector: string) =>
       [...document.querySelectorAll(selector)].map((el) => getComputedStyle(el).display);
+    const layer = document.querySelector(".md-live-bg");
     const earth = document.querySelector(".md-live-earth");
     const traceA = document.querySelector(".md-live-trace[data-trace='a']");
     const orbitB = document.querySelector(".md-live-orbit[data-orbit='b']");
+    const station = document.querySelector(".md-live-station");
     return {
       stars: pick(".md-live-stars"),
       twinkles: pick(".md-live-twinkle"),
       traces: pick(".md-live-trace"),
+      meridians: pick(".md-live-meridian"),
       orbit: pick(".md-live-orbit"),
       sweep: pick(".md-live-sweep"),
       pings: pick(".md-live-ping"),
       station: pick(".md-live-station"),
+      beacon: pick(".md-live-beacon"),
+      greyline: pick(".md-live-greyline"),
       meteor: pick(".md-live-meteor"),
       burst: pick(".md-live-burst"),
       signalA: traceA ? getComputedStyle(traceA, "::before").animationName : null,
+      nodeA: traceA ? getComputedStyle(traceA, "::after").animationName : null,
+      cw: station ? getComputedStyle(station, "::before").animationName : null,
+      ruler: layer ? getComputedStyle(layer, "::before").display : null,
+      cursor: layer ? getComputedStyle(layer, "::after").animationName : null,
       orbitB: orbitB ? getComputedStyle(orbitB, "::after").animationName : null,
       earthBefore: earth ? getComputedStyle(earth, "::before").display : null,
       earthAfter: earth ? getComputedStyle(earth, "::after").display : null,
@@ -202,13 +246,20 @@ test("动态背景：浅色保留墨线与小点，只隐藏静态星空底点�
     stars: ["none"],
     twinkles: ["block", "block", "block"],
     traces: ["block", "block", "block"],
+    meridians: ["block", "block"],
     orbit: ["block", "block"],
     sweep: ["block"],
     pings: ["block", "block"],
     station: ["block"],
+    beacon: ["block"],
+    greyline: ["block"],
     meteor: ["block"],
     burst: ["block"],
     signalA: "md-live-signal",
+    nodeA: "md-live-node",
+    cw: "md-live-cw",
+    ruler: "block",
+    cursor: "md-live-ruler",
     orbitB: "md-live-orbit-b",
     earthBefore: "block",
     earthAfter: "block",
@@ -265,7 +316,7 @@ test("动态背景：做题页路由不写换页脉冲属性，离开后恢复�
   await expect.poll(() => burstStarts(page)).toBe(1);
 });
 
-test("动态背景：第二轨道与三条弧亮迹只在完整档运行，切后台暂停", async ({ page }) => {
+test("动态背景：完整档的轨道、弧亮迹、反射节点、电报灯、灰线与调谐游标运行，切后台暂停", async ({ page }) => {
   await seedModern(page);
   await page.goto("/reference");
   await expect(page.locator("html")).toHaveAttribute("data-live-bg", "full");
@@ -277,6 +328,19 @@ test("动态背景：第二轨道与三条弧亮迹只在完整档运行，切�
   expect(fx.signalB?.name).toBe("md-live-signal");
   expect(fx.signalB?.path).toContain("ellipse(");
   expect(fx.signalC).toBe("md-live-signal");
+  expect(fx.nodeA?.name).toBe("md-live-node");
+  expect(fx.nodeA?.play).toBe("running");
+  expect(fx.cw?.name).toBe("md-live-cw");
+  expect(fx.cw?.play).toBe("running");
+  expect(fx.beacon?.name).toBe("md-live-cw");
+  expect(fx.beacon?.play).toBe("running");
+  expect(fx.greyline?.name).toBe("md-live-greyline");
+  expect(fx.greyline?.play).toBe("running");
+  expect(fx.greylineMove?.name).toBe("md-live-greyline-move");
+  expect(fx.greylineMove?.play).toBe("running");
+  expect(fx.ruler?.display).toBe("block");
+  expect(fx.cursor?.name).toBe("md-live-ruler");
+  expect(fx.cursor?.play).toBe("running");
   expect(fx.orbitB?.name).toBe("md-live-orbit-b");
   expect(fx.orbitB?.play).toBe("running");
   expect(fx.orbitB?.path).toContain("ellipse(");
@@ -285,14 +349,26 @@ test("动态背景：第二轨道与三条弧亮迹只在完整档运行，切�
   const paused = await liveBgFx(page);
   expect(paused.signalA?.play).toBe("paused");
   expect(paused.signalB?.play).toBe("paused");
+  expect(paused.nodeA?.play).toBe("paused");
+  expect(paused.cw?.play).toBe("paused");
+  expect(paused.beacon?.play).toBe("paused");
+  expect(paused.greyline?.play).toBe("paused");
+  expect(paused.greylineMove?.play).toBe("paused");
+  expect(paused.cursor?.play).toBe("paused");
   expect(paused.orbitB?.play).toBe("paused");
   await page.evaluate(() => document.documentElement.removeAttribute("data-live-bg-paused"));
   const resumed = await liveBgFx(page);
   expect(resumed.signalA?.play).toBe("running");
+  expect(resumed.nodeA?.play).toBe("running");
+  expect(resumed.cw?.play).toBe("running");
+  expect(resumed.beacon?.play).toBe("running");
+  expect(resumed.greyline?.play).toBe("running");
+  expect(resumed.greylineMove?.play).toBe("running");
+  expect(resumed.cursor?.play).toBe("running");
   expect(resumed.orbitB?.play).toBe("running");
 });
 
-test("动态背景：轻动档留静层与前两条弧线，隐藏第三条弧线、轨道、扫描与脉冲", async ({ page }) => {
+test("动态背景：轻动档留静层（含经线 / 标尺）与前两条弧线、电报灯，隐藏其余动态层", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedModern(page);
   await page.goto("/reference");
@@ -301,7 +377,9 @@ test("动态背景：轻动档留静层与前两条弧线，隐藏第三条弧�
   const display = await page.evaluate(() => {
     const pick = (selector: string) =>
       [...document.querySelectorAll(selector)].map((el) => getComputedStyle(el).display);
+    const layer = document.querySelector(".md-live-bg");
     const station = document.querySelector(".md-live-station");
+    const beacon = document.querySelector(".md-live-beacon");
     const pseudo = (selector: string, name: string) => {
       const el = document.querySelector(selector);
       return el ? getComputedStyle(el, name).display : null;
@@ -311,14 +389,24 @@ test("动态背景：轻动档留静层与前两条弧线，隐藏第三条弧�
       stars: pick(".md-live-stars"),
       twinkles: pick(".md-live-twinkle"),
       earth: pick(".md-live-earth"),
+      meridians: pick(".md-live-meridian"),
       traces: pick(".md-live-trace"),
       traceSignalA: pseudo(".md-live-trace[data-trace='a']", "::before"),
       traceSignalB: pseudo(".md-live-trace[data-trace='b']", "::before"),
+      traceNodeA: pseudo(".md-live-trace[data-trace='a']", "::after"),
+      traceNodeB: pseudo(".md-live-trace[data-trace='b']", "::after"),
+      ruler: layer ? getComputedStyle(layer, "::before").display : null,
+      cursor: layer ? getComputedStyle(layer, "::after").display : null,
       orbit: pick(".md-live-orbit"),
       sweep: pick(".md-live-sweep"),
       pings: pick(".md-live-ping"),
       station: pick(".md-live-station"),
+      stationBefore: station ? getComputedStyle(station, "::before").display : null,
       stationAfter: station ? getComputedStyle(station, "::after").display : null,
+      cwAnim: station ? getComputedStyle(station, "::before").animationName : null,
+      beacon: pick(".md-live-beacon"),
+      beaconAnim: beacon ? getComputedStyle(beacon).animationName : null,
+      greyline: pick(".md-live-greyline"),
       meteor: pick(".md-live-meteor"),
       burst: pick(".md-live-burst"),
     };
@@ -328,14 +416,24 @@ test("动态背景：轻动档留静层与前两条弧线，隐藏第三条弧�
     stars: ["block"],
     twinkles: ["block", "block", "block"],
     earth: ["block"],
+    meridians: ["block", "block"],
     traces: ["block", "block", "none"],
     traceSignalA: "block",
     traceSignalB: "block",
+    traceNodeA: "none",
+    traceNodeB: "none",
+    ruler: "block",
+    cursor: "none",
     orbit: ["none", "none"],
     sweep: ["none"],
     pings: ["none", "none"],
     station: ["block"],
+    stationBefore: "block",
     stationAfter: "none",
+    cwAnim: "md-live-cw",
+    beacon: ["block"],
+    beaconAnim: "md-live-cw",
+    greyline: ["none"],
     meteor: ["none"],
     burst: ["block"],
   });
@@ -456,23 +554,46 @@ test("动态背景：S9 设计板与产品同口径（偏好 / 生效档位 / �
   await expect(layer).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-stars")).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-earth")).toHaveCSS("display", "block");
+  await expect(page.locator(".s9-live-meridian")).toHaveCount(2);
+  await expect(page.locator(".s9-live-meridian").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-orbit").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-orbit[data-orbit='b']")).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-ping")).toHaveCount(2);
   await expect(page.locator(".s9-live-twinkle")).toHaveCount(3);
   await expect(page.locator(".s9-live-station")).toHaveCount(1);
+  await expect(page.locator(".s9-live-beacon")).toHaveCount(1);
+  await expect(page.locator(".s9-live-greyline")).toHaveCount(1);
   await expect(page.locator(".s9-live-meteor")).toHaveCount(1);
   await expect(page.locator(".s9-live-burst")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.hasAttribute("data-live-bg-burst"))).toBe(false);
   const s9fx = await page.evaluate(() => {
     const a = document.querySelector(".s9-live-trace[data-trace='a']");
     const b = document.querySelector(".s9-live-orbit[data-orbit='b']");
+    const layer = document.querySelector(".s9-live-bg");
+    const station = document.querySelector(".s9-live-station");
+    const beacon = document.querySelector(".s9-live-beacon");
+    const greyline = document.querySelector(".s9-live-greyline");
     return {
       signal: a ? getComputedStyle(a, "::before").animationName : null,
+      node: a ? getComputedStyle(a, "::after").animationName : null,
+      cw: station ? getComputedStyle(station, "::before").animationName : null,
+      beacon: beacon ? getComputedStyle(beacon).animationName : null,
+      greyline: greyline ? getComputedStyle(greyline).animationName : null,
+      ruler: layer ? getComputedStyle(layer, "::before").display : null,
+      cursor: layer ? getComputedStyle(layer, "::after").animationName : null,
       orbitB: b ? getComputedStyle(b, "::after").animationName : null,
     };
   });
-  expect(s9fx).toEqual({ signal: "s9-live-signal", orbitB: "s9-live-orbit-b" });
+  expect(s9fx).toEqual({
+    signal: "s9-live-signal",
+    node: "s9-live-node",
+    cw: "s9-live-cw",
+    beacon: "s9-live-cw",
+    greyline: "s9-live-greyline",
+    ruler: "block",
+    cursor: "s9-live-ruler",
+    orbitB: "s9-live-orbit-b",
+  });
 
   await page.evaluate(() => {
     (window as unknown as { S9: S9Runtime }).S9.setBoard("practice");
@@ -490,12 +611,24 @@ test("动态背景：S9 设计板与产品同口径（偏好 / 生效档位 / �
   await expect(page.locator(".s9-live-stars")).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-twinkle").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-earth")).toHaveCSS("display", "block");
+  await expect(page.locator(".s9-live-meridian").first()).toHaveCSS("display", "block");
+  const s9HomePseudo = await page.evaluate(() => {
+    const layer = document.querySelector(".s9-live-bg");
+    if (!layer) throw new Error("找不到 s9 动态背景层");
+    return {
+      ruler: getComputedStyle(layer, "::before").display,
+      cursor: getComputedStyle(layer, "::after").display,
+    };
+  });
+  expect(s9HomePseudo).toEqual({ ruler: "block", cursor: "none" });
   for (const sel of [
     ".s9-live-trace",
     ".s9-live-orbit",
     ".s9-live-sweep",
     ".s9-live-ping",
     ".s9-live-station",
+    ".s9-live-beacon",
+    ".s9-live-greyline",
     ".s9-live-meteor",
     ".s9-live-burst",
   ]) {
@@ -519,6 +652,9 @@ test("动态背景：S9 设计板与产品同口径（偏好 / 生效档位 / �
   await expect(page.locator(".s9-live-twinkle").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-earth")).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-station")).toHaveCSS("display", "block");
+  await expect(page.locator(".s9-live-beacon")).toHaveCSS("display", "block");
+  await expect(page.locator(".s9-live-greyline")).toHaveCSS("display", "none");
+  await expect(page.locator(".s9-live-meridian").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-meteor")).toHaveCSS("display", "none");
   await expect(page.locator(".s9-live-orbit").first()).toHaveCSS("display", "none");
   await expect(page.locator(".s9-live-orbit[data-orbit='b']")).toHaveCSS("display", "none");
@@ -528,6 +664,18 @@ test("动态背景：S9 设计板与产品同口径（偏好 / 生效档位 / �
     "animation-duration",
     "180s",
   );
+  const s9Lite = await page.evaluate(() => {
+    const layer = document.querySelector(".s9-live-bg");
+    const station = document.querySelector(".s9-live-station");
+    const trace = document.querySelector(".s9-live-trace[data-trace='a']");
+    return {
+      ruler: layer ? getComputedStyle(layer, "::before").display : null,
+      cursor: layer ? getComputedStyle(layer, "::after").display : null,
+      cw: station ? getComputedStyle(station, "::before").display : null,
+      node: trace ? getComputedStyle(trace, "::after").display : null,
+    };
+  });
+  expect(s9Lite).toEqual({ ruler: "block", cursor: "none", cw: "block", node: "none" });
 
   await page.evaluate(() => {
     const s9 = (window as unknown as { S9: S9Runtime }).S9;
@@ -555,4 +703,32 @@ test("动态背景：S9 设计板与产品同口径（偏好 / 生效档位 / �
   await expect(page.locator(".s9-live-stars")).toHaveCSS("display", "none");
   await expect(page.locator(".s9-live-trace").first()).toHaveCSS("display", "block");
   await expect(page.locator(".s9-live-orbit[data-orbit='b']")).toHaveCSS("display", "block");
+  const s9Light = await page.evaluate(() => {
+    const layer = document.querySelector(".s9-live-bg");
+    const meridian = document.querySelector(".s9-live-meridian[data-meridian='a']");
+    const trace = document.querySelector(".s9-live-trace[data-trace='a']");
+    const station = document.querySelector(".s9-live-station");
+    const beacon = document.querySelector(".s9-live-beacon");
+    const greyline = document.querySelector(".s9-live-greyline");
+    return {
+      ruler: layer ? getComputedStyle(layer, "::before").display : null,
+      cursor: layer ? getComputedStyle(layer, "::after").animationName : null,
+      meridian: meridian ? getComputedStyle(meridian).display : null,
+      node: trace ? getComputedStyle(trace, "::after").animationName : null,
+      cw: station ? getComputedStyle(station, "::before").animationName : null,
+      beacon: beacon ? getComputedStyle(beacon).animationName : null,
+      greyline: greyline ? getComputedStyle(greyline).display : null,
+      greylineAnim: greyline ? getComputedStyle(greyline).animationName : null,
+    };
+  });
+  expect(s9Light).toEqual({
+    ruler: "block",
+    cursor: "s9-live-ruler",
+    meridian: "block",
+    node: "s9-live-node",
+    cw: "s9-live-cw",
+    beacon: "s9-live-cw",
+    greyline: "block",
+    greylineAnim: "s9-live-greyline",
+  });
 });

@@ -219,16 +219,24 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
 - **全站动态背景（静默频段）**：现代风只跑「细线与小环」的常驻循环（`.md-live-trace` 92–150s 往复、
   `.md-live-trace[data-trace="a"]::before` / `[data-trace="b"]::before` / `[data-trace="c"]::before` 弧线亮迹 12 / 15 / 18s 沿椭圆上沿滑行、
+  `.md-live-trace[data-trace="a"]::after` / `[data-trace="b"]::after` / `[data-trace="c"]::after` 弧顶反射节点同周期在 50% 时亮一下、
   `.md-live-orbit` 210s 圆轨一圈、`.md-live-orbit[data-orbit="b"]::after` 90s 反向椭圆轨一圈、
   `.md-live-sweep` 120s 扫过、`.md-live-ping` 两圈错相 28s 周期、
+  `.md-live-greyline` 420s 极慢明暗呼吸的同心地平线蓝紫大气辉光、`.md-live-greyline::before` 420s 沿地平线极慢左右平移的灰线晨昏带亮斑、
   `.md-live-twinkle` 三颗 9 / 13 / 17s 明暗、`.md-live-station::after` 120s 沿地平线微移、
+  `.md-live-station::before` 与 `.md-live-beacon` 20s 一轮按 CQ 点划节奏闪烁的台站 / 高空电报灯、
+  `.md-live-bg::after` 240s 沿页首波段标尺左右缓移的 1px 调谐游标、
   `.md-live-meteor` 55s 一轮单次划过；常驻氛围循环可写字面量），
-  星空、地球地平线与全屏极光保持静态。弧线亮迹与椭圆轨道点用 `offset-path` + `offset-distance`
-  （`@supports` 门控，不支持时这两项不画），其余循环只走 `transform` / `opacity` / `translate`。
+  星空、地球地平线（含两条静态经线）、页首波段标尺与全屏极光保持静态。弧线亮迹与椭圆轨道点用
+  `offset-path` + `offset-distance`（`@supports` 门控，不支持时亮迹与反射节点都不画；节点本身只动
+  `opacity`），其余循环只走 `transform` / `opacity` / `translate`。
   档位落 `<html data-live-bg>`（`full` / `lite` / `static`，规则见 [`modern.md`](modern.md) §3「动态背景（静默频段）」）：
-  静默档整层 `display: none`、轻动档去掉轨道 / 第三条弧（前两条弧的亮迹保留）/ 扫描 / 脉冲 / 台站微光 / 流星；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
-  首页（`html[data-live-bg-quiet="home"]`）因首屏自带传播模拟，收起轨道 / 弧线 / 扫描 / 脉冲 / 台站 / 流星 / 换页脉冲，只留星空、呼吸星点与地球地平线（产品与 S9 home 板同口径）；
-  页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环（含轨道点与弧线亮迹的伪元素、`.md-live-burst` 与其伪元素）。
+  静默档整层 `display: none`、轻动档去掉轨道 / 第三条弧（前两条弧的亮迹保留）/ 反射节点 / 灰线晨昏带 / 扫描 / 脉冲 / 台站微光 / 调谐游标 / 流星，
+  保留静态层（含经线与页首波段标尺）与台站 / 高空电报灯；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
+  首页（`html[data-live-bg-quiet="home"]`）因首屏自带传播模拟，收起轨道 / 弧线 / 扫描 / 脉冲 / 台站 / 高空信标灯 / 灰线晨昏带 / 流星 / 调谐游标 / 换页脉冲，
+  只留星空、呼吸星点、地球地平线（含经线）与静态波段标尺（产品与 S9 home 板同口径）；
+  页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环（含轨道点、弧线亮迹、弧顶反射节点、灰线晨昏带与其亮斑、台站 / 高空电报灯、
+  调谐游标的伪元素 / 节点，以及 `.md-live-burst` 与其伪元素）。
   **换页一次性脉冲**：非首屏且不在首页的换页时 `motion::RouteTransition` 在重播整页入场的同一次强制回流里
   摘 → 挂 `data-live-bg-burst`（`live_bg::arm_burst` / `fire_burst`），`.md-live-burst` 与其第二圈
   （延迟 `--md-dur-live-burst-gap`）播一遍 `--md-dur-scan` × 2 的展开波后
