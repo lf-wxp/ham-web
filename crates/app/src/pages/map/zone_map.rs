@@ -30,6 +30,8 @@ pub fn ZoneMap(
   #[prop(optional)]
   on_region_click: Option<Callback<String>>,
 ) -> impl IntoView {
+  // 实体名经 `kt_tracked` 翻译（英文 / 西语的地图 tooltip），与宿主页面共用同一份词典拉取。
+  crate::data::use_knowledge_i18n();
   let load = data::load_binary("/dxcc-entities.bin", decode_binary);
   let shapes = data::ready_signal(load);
 
@@ -61,7 +63,7 @@ pub fn ZoneMap(
     let label = if cq { t("common.cq") } else { t("common.itu") };
     tf(
       "radio.zone-with-entity",
-      &[e.name, &label, &zone.to_string()],
+      &[&crate::data::kt_tracked(e.name), &label, &zone.to_string()],
     )
   });
   let on_click = on_region_click.unwrap_or_else(|| Callback::new(|_: String| {}));

@@ -115,6 +115,126 @@ pub const CALLSIGN_RULES: &[&str] = &[
   "擅自编制、使用业余无线电台呼号属于禁止行为，要依法承担责任（《业余无线电台管理办法》第四十三条）。",
 ];
 
+/// 结构示例与 01 解剖台输入框的默认呼号。
+pub const EXAMPLE_CALL: &str = "BG4XYZ";
+
+/// 查询台一键试查的示例呼号（顺序固定）。
+pub const CALLSIGN_EXAMPLES: &[&str] = &["BG4XYZ", "JA1ABC", "K1ZZ/QRP", "P5ABC", "BV9PAA"];
+
+/// 呼号解剖条的一段：语义角色、示例字符与是否可选。
+///
+/// 前四段的示例字符与 [`CALLSIGN_STRUCTURE`] 的示例列一致（单测钉住），
+/// 第五段是可选的斜杠后缀，没有示例时显示破折号。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AnatomySegment {
+  /// 段角色：`prefix` / `class` / `area` / `suffix` / `slash`。
+  pub role: &'static str,
+  /// 示例呼号在该段上的字符。
+  pub symbol: &'static str,
+  /// 是否可选（斜杠后缀）。
+  pub optional: bool,
+}
+
+/// 解剖条的五段（示例呼号 [`EXAMPLE_CALL`] 的前缀 → 类别 → 分区 → 后缀 → 斜杠）。
+pub const CALLSIGN_ANATOMY: &[AnatomySegment] = &[
+  AnatomySegment {
+    role: "prefix",
+    symbol: "B",
+    optional: false,
+  },
+  AnatomySegment {
+    role: "class",
+    symbol: "G",
+    optional: false,
+  },
+  AnatomySegment {
+    role: "area",
+    symbol: "4",
+    optional: false,
+  },
+  AnatomySegment {
+    role: "suffix",
+    symbol: "XYZ",
+    optional: false,
+  },
+  AnatomySegment {
+    role: "slash",
+    symbol: "—",
+    optional: true,
+  },
+];
+
+/// 第 `index` 段解剖条；越界返回 `None`。
+#[must_use]
+pub fn anatomy_segment(index: usize) -> Option<&'static AnatomySegment> {
+  CALLSIGN_ANATOMY.get(index)
+}
+
+/// 本地解析 12 项的三组：身份 5 / 结构 4 / 关系 3。
+///
+/// `fields` 里的键只描述字段语义（页面按语言映射文案），顺序即扫读与显示顺序。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LookupGroup {
+  /// 组键：`identity` / `anatomy` / `relation`。
+  pub id: &'static str,
+  /// 色相键：`blue` / `accent` / `gold`。
+  pub tone: &'static str,
+  /// 组内字段键（按显示顺序）。
+  pub fields: &'static [&'static str],
+}
+
+/// 查询台本地解析的三组（身份 05 / 结构 04 / 关系 03）。
+pub const LOOKUP_GROUPS: &[LookupGroup] = &[
+  LookupGroup {
+    id: "identity",
+    tone: "blue",
+    fields: &["country", "dxcc", "continent", "zones", "rarity"],
+  },
+  LookupGroup {
+    id: "anatomy",
+    tone: "accent",
+    fields: &["station", "area", "suffix", "slash"],
+  },
+  LookupGroup {
+    id: "relation",
+    tone: "gold",
+    fields: &["log", "bearing", "distance"],
+  },
+];
+
+/// 第 `index` 组本地解析字段；越界返回 `None`。
+#[must_use]
+pub fn lookup_group(index: usize) -> Option<&'static LookupGroup> {
+  LOOKUP_GROUPS.get(index)
+}
+
+/// 本地解析字段总数（身份 + 结构 + 关系，当前 12 项）。
+#[must_use]
+pub fn lookup_field_count() -> usize {
+  LOOKUP_GROUPS.iter().map(|group| group.fields.len()).sum()
+}
+
+/// 在线补全的 5 个字段键（按显示顺序）。
+pub const ONLINE_FIELDS: &[&str] = &["name", "qth", "grid", "country", "source"];
+
+/// DX 判读的 5 项事实键（按显示顺序，不合成总分）。
+pub const DX_FACT_IDS: &[&str] = &["bearing", "reliability", "terminator", "standing", "nec"];
+
+/// 参考台账的四张表：结构 / 台站类别 / 分区 / 斜杠后缀。
+pub const REFERENCE_SECTIONS: &[&str] = &["structure", "station", "area", "slash"];
+
+/// 参考台账的表数（当前 4 张）。
+#[must_use]
+pub fn reference_table_count() -> usize {
+  REFERENCE_SECTIONS.len()
+}
+
+/// 参考台账 4 张表的行数合计：结构 5 + 台站类别 4 + 分区 10 + 斜杠后缀 7（当前 26 行）。
+#[must_use]
+pub fn reference_row_count() -> usize {
+  CALLSIGN_STRUCTURE.len() + STATION_TYPES.len() + CALL_AREA_TABLE.len() + SLASH_SUFFIXES.len()
+}
+
 /// 解析结果。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CallsignParts {
@@ -365,6 +485,59 @@ mod tests {
     assert_eq!(new.area, Some("4"));
     assert_eq!(new.suffix, "XYZ");
     assert!(new.slash.is_some());
+  }
+
+  #[test]
+  fn anatomy_and_reference_counts_derive_from_the_tables() {
+    assert_eq!(CALLSIGN_ANATOMY.len(), CALLSIGN_STRUCTURE.len());
+    for (index, segment) in CALLSIGN_ANATOMY.iter().enumerate() {
+      let (_, _, example) = CALLSIGN_STRUCTURE[index];
+      if segment.optional {
+        assert_eq!(segment.role, "slash");
+        assert_eq!(segment.symbol, "—");
+      } else {
+        assert_eq!(
+          segment.symbol, example,
+          "第 {index} 段示例字符应与结构表一致"
+        );
+      }
+    }
+    assert_eq!(anatomy_segment(0).map(|s| s.role), Some("prefix"));
+    assert_eq!(anatomy_segment(CALLSIGN_ANATOMY.len()), None);
+    assert_eq!(
+      CALLSIGN_STRUCTURE.len() + STATION_TYPES.len() + CALL_AREA_TABLE.len() + SLASH_SUFFIXES.len(),
+      26
+    );
+    assert_eq!(reference_row_count(), 26);
+    assert_eq!(reference_table_count(), 4);
+    assert_eq!(
+      REFERENCE_SECTIONS.len(),
+      reference_table_count(),
+      "表数与表清单保持一致"
+    );
+  }
+
+  #[test]
+  fn lookup_groups_cover_twelve_fields_in_three_groups() {
+    let counts: Vec<usize> = LOOKUP_GROUPS.iter().map(|g| g.fields.len()).collect();
+    assert_eq!(counts, vec![5, 4, 3]);
+    assert_eq!(lookup_field_count(), 12);
+    assert_eq!(
+      LOOKUP_GROUPS.iter().map(|g| g.id).collect::<Vec<_>>(),
+      vec!["identity", "anatomy", "relation"]
+    );
+    assert_eq!(lookup_group(3), None);
+    assert_eq!(ONLINE_FIELDS.len(), 5);
+    assert_eq!(DX_FACT_IDS.len(), 5);
+    assert_eq!(CALLSIGN_RULES.len(), 6);
+    assert_eq!(CALLSIGN_TIPS.len(), 5);
+    assert_eq!(EXAMPLE_CALL, "BG4XYZ");
+    assert_eq!(CALLSIGN_EXAMPLES.len(), 5);
+    assert_eq!(CALLSIGN_EXAMPLES[0], EXAMPLE_CALL);
+    // 示例呼号确实都能解析出实体（查不到实体的示例不适合放在查询台）。
+    for example in CALLSIGN_EXAMPLES {
+      assert!(parse_callsign(example).entity.is_some(), "{example}");
+    }
   }
 
   #[test]

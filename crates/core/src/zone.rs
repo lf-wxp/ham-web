@@ -12,6 +12,10 @@ pub const CQ_ZONE_MAX: u8 = 40;
 /// ITU 分区总数（1–90）。
 pub const ITU_ZONE_MAX: u8 = 90;
 
+/// 两套分区制式（CQ / ITU）：页面读数带按这份清单计「套」数，不另写「2 套」。
+/// 切换器仍只有 CQ / ITU 两档，切换文案与上限由 `CQ_ZONE_MAX` / `ITU_ZONE_MAX` 给出。
+pub const ZONE_SCHEMES: &[&str] = &["cq", "itu"];
+
 /// 分区着色的饱和度（%）：两档明度共用，所有「按分区号着色」的地图都用它。
 const AREA_SATURATION: u8 = 68;
 /// 偶数档的明度（%）：较亮。

@@ -2,9 +2,9 @@
 
 > **性质**：**设计提案 + 设计板落地**。描述 `/callsign` 在 S9 CONSOLE 视觉语言下的重新设计；方案已落成页面级板
 > `pg_callsign`（`docs/design/modern/s9/src/pages/pg_callsign.js` + `docs/design/modern/s9/style/page-specific.css` 的 `.s9-cls-*` 段）。
-> **产品页未改**：`crates/app/src/pages/callsign/`（`CallsignPage` / `CallsignStructure` / `CallsignLookup` /
-> `DxFactsBlock` / `CallsignReference`）仍是「呼号解析 + 查询与 DX 判读 + 4 张参考表 + 规则 + 分区地图 + 用法」的
-> 十块卡片结构；页尾由路由外壳追加「相关主题」（本页未登记自测）。
+> **产品落地**：现代风已于 2027-01-02 按本方案落地（`crates/app/src/pages/callsign/modern/` 24 个文件 +
+> `style/modern/kit/130-callsign.css`，见 §10–§12）；像素风保留旧版「呼号解析 + 查询与 DX 判读 + 4 张参考表 +
+> 规则 + 分区地图 + 用法」的卡片页面（`crates/app/src/pages/callsign/pixel.rs` 与同目录旧子组件）。
 > **功能基线**：`crates/app/src/pages/callsign/` 与 `crates/core/src/callsign.rs`·`callsign_insight.rs`·`dx_facts.rs`
 > 的**现行全部功能**——
 > ① 结构示例 `BG4XYZ`（前缀 / 台站类别 / 分区 / 后缀四段）与实时解析 5 项；
@@ -666,3 +666,80 @@ http://127.0.0.1:8090/docs/design/modern/s9-console-design.html#/pg_callsign
 - 本板只受 S9 设计板规范约束，不约束 `crates/app/`；两套取值不互相套用。
 - 页面签名与数据契约对齐 `crates/core/src/registry.rs`、`interaction.rs`、`topic_quiz.rs`、`related.rs`，不凭空造数据。
 - 产品页若要落地，按 `docs/ui/modern.md`（现代风）或 `docs/ui/pixel.md`（像素风）另起实现，并走对应的 i18n / e2e 门禁。
+
+
+---
+
+<a id="landing"></a>
+## 10. 产品落地记录（2027-01-02）
+
+现代风 `/callsign` 已按本方案落成 S9「呼号解剖台」（CALLSIGN LAB）：页头（眉标 `OPERATING / CALLSIGN ANATOMY` + 30px 标题 + 等宽后缀 `CALLSIGN LAB` + 副标题「呼号结构、台站类别、分区、斜杠后缀与查询，一页看全。」+ 范围说明 + 右栏 4 枚派生计数标签 `12 解析字段 / 26 表行 / 6 条规则 / 5 项 DX 判读`）→ 四格读数带（本地解析 12 / DXCC 前缀库 340 / 参考台账 26 / 分区制式 02）→ 01 解剖条（`B / G / 4 / XYZ / —` 五段 + 输入 + 5 项解析）→ 02 解码台（查询条 + 5 示例 + 身份 05 / 结构 04 / 关系 03 三组 12 项 + 在线补全）→ 03 DX 判读（5 项事实各自成行，仅在有呼号时出现）→ 04 参考台账（4 表 26 行 + 6 条规则）→ 05 分区地图（CQ / ITU 切换 + `ZoneMap` + 当前实体读数 + 图例）→ 06 五条用法。像素风保留旧版卡片页（`pages/callsign/pixel.rs`，子组件 `callsign_structure` / `callsign_lookup` / `callsign_reference` / `dx_facts_block` 仍只给像素风用）。页尾「相关主题」4 条仍由路由外壳追加；本页未登记自测。设计板专用的页尾 / 状态矩阵 / 数据契约 / 版式 / 族级参考面板、页头签名徽标 `STATIC · 编译期` / `SIG · INDEX`、`LIVE PARSE · 本地` 说明句、`示意样本` 条与各 `F.note` 派生说明都不进产品页。
+
+- **页面拆分**：`pages/callsign/mod.rs` 按 `kit::is_modern_at_mount()` 分派（现代风分支调 `data::use_knowledge_i18n()`），`pixel.rs` 保留旧 `KnowledgePage` 组合；`modern/` 24 个文件（`mod.rs` / `page.rs` / `head.rs` / `readouts.rs` / `labels.rs` / `kv_row.rs` / `anatomy_panel.rs` / `anatomy_seg.rs` / `parse_box.rs` / `decode_panel.rs` / `query_bar.rs` / `online_block.rs` / `dx_panel.rs` / `atlas_panel.rs` / `atlas_index.rs` / `structure_block.rs` / `station_block.rs` / `area_block.rs` / `slash_block.rs` / `rules_block.rs` / `map_panel.rs` / `tips_panel.rs` / `tip_row.rs` / `tests.rs`）；同目录下另抽两套皮肤共用的状态模块 `online_lookup.rs`（在线补全）与 `dx_facts_state.rs`（DX 判读）。
+- **页头与读数带**：页头走共享 `ModernInstrumentHead`，`InstrumentCounts::None`（4 个计数按设计板放到右栏 `md-cls-head-tags` 的 4 枚描边标签：橙 / 蓝 / 绿 / 金）；范围说明 `md-cls-scope`（86ch / 12px）。读数带走共享 `ModernReadoutBand`（`Inline`，色序蓝 / 行动橙 / 金 / 绿），4 格值全部由 core 派生（`lookup_field_count()` 12、`zone::entity_count()` 340、`reference_row_count()` 26、`ZONE_SCHEMES.len()` 02），标签与小注走 `knowledge.cls-readout-*`。
+- **01 解剖条**：五段由 `CALLSIGN_ANATOMY` 派生（前四段示例字符与 `CALLSIGN_STRUCTURE` 的示例列一致，第 5 段斜杠为可选 `data-empty="1"` 虚线）；段标签复用 `radio.prefix` / `radio.station-class` / `radio.zone-label` / `radio.suffix` / `radio.slash-suffix` + 英文小标 `PREFIX / CLASS / AREA / SUFFIX / SLASH`；分区段说明取 `parse_callsign(EXAMPLE_CALL).area_regions` 经 `kt_tracked`。解析框用 `Field` + `Input`（`unique_id`，`r#for` 与 `id` 配对，`head_extra` 本地化「实时解析」，`hint`「输入即重算这 5 项，不联网。」），5 项读数从 `parse_callsign` 实时重算，未识别 / 非中国呼号 / 空斜杠按固定态。
+- **02 解码台**：查询条（`Field` 标签「呼号解析与查询」+ 输入框 `v.to_uppercase()` + Outline Sm「在线查询」带 loading 态 + 5 个示例按钮来自 `CALLSIGN_EXAMPLES`）；`?call=` 首次打开 `untrack` 自动在线查询一次，之后逐字输入不重复请求。12 项按 `LOOKUP_GROUPS`（identity 5 / anatomy 4 / relation 3）分三组，前两组双栏、关系带 3 列，值由 `parse_callsign` / `dxcc::lookup` / `CONTINENTS` / `wanted_prefix` / `callsign_insight::insight` 实时计算；在线块由 `OnlineBlock` 显示非空字段、DXCC 来源说明（`ModernIcon`）、失败句与空闲提示，脚注复用 `radio.offline-parsing-uses-the`。在线补全状态与像素风共用 `online_lookup.rs`：结果 / 失败句 / loading 按「发起查询的呼号」与请求序号记账，换呼号后不再显示旧结果、过期响应丢弃。空输入只显示「输入呼号开始查询。」，解码台与 DX 判读不出现。
+- **03 DX 判读**：`DxPanel` 与像素风 `DxFactsBlock` 共用 `dx_facts_state.rs` 的状态机（`when` 30 s / `/api/solar` 60 s、`facts` Memo、NEC 设计册挂载读一次、`gain_toward` BestElevation、换呼号 / 换设计 / 本台网格变化清增益结果），两套视图只保留各自 DOM；`data-testid` 与像素风一致（`dx-facts` / `dxf-*`、`data-band` / `data-reliability` / `data-along` / `data-new-entity` / `data-gain` / `data-loss`）；5 项事实各自成行（标签 132px + 读数 / 来源 12px），可靠度 10 波段 chip（0% 仍是有效读数，`data-hit` 只给正值上蓝），NEC 选择 + 计算按钮 + 结果；脚注复用 `radio.dxf-note`，另补 3 条读者向提示（foF2 模型 / 晨昏圈口径 / 增益口径）；不再保留设计板没有的 `radio.dxf-intro` 导语。
+- **04 参考台账**：`AtlasPanel` 内 INDEX 静态 chips（结构 / 类别 / 分区表 / 斜杠 / 规则 + 05 / 04 / 10 / 07 / 06）、A 呼号结构 5 行、B 中国台站类别 4 行、C 中国呼号分区 10 格（5 列栅格，Gap Decorations 分隔线 + `@supports not (row-rule)` 降级）、D 斜杠后缀 7 行、E 呼号规则 6 条 01–06 编号行，块头按原型写 `A · 呼号结构` 至 `E · 呼号规则`；所有 core 原文（含台站字母范围列 `BA–BI、BK、BL`）经 `kt_tracked`，示例与 token 走等宽；脚注保留「全球前缀速查见 呼号前缀 →」（`/prefixes`）与「规则编号只表示阅读顺序。」（删除 core 来源与「不新增规则」说明）。
+- **05 分区地图**：`ChipGroup` 两枚 chip（`CQ（40）` / `ITU（90）`，上限取 `zone::CQ_ZONE_MAX` / `ITU_ZONE_MAX`）、当前实体读数（`dxcc::lookup` + `core_text_tracked(entity.name)` → `日本 · 339` / `CQ 25 / ITU 45`，未输入 / 未识别留 `—`）、复用共享 `ZoneMap`（真实 DXCC 边界二进制、按主分区着色并高亮当前呼号实体，不复制拖拽 / 缩放 / 搜索 / 点选）、三枚图例（强调色 / 陆地色 / 边线）与脚注 + 「打开完整分区地图 →」（有呼号带 `?q=`）。另修共享 `ZoneMap` 的 `title_of`：实体名经 `kt_tracked`（原先直接输出 core 中文名，英文 / 西语地图 `<title>` 残留中文）。
+- **06 用法**：`TipsPanel` 5 条 `CALLSIGN_TIPS` 编号行（01–05）+ 短标签（离线 / 在线 / 分享 / 追台 / 查表，色序绿 / 蓝 / 金 / 橙 / 蓝）；第 3 条原文里的 Markdown 代码片段 `?call=BA1XX` 先整句翻译再按反引号拆成等宽 `<code>`（措辞不变）。页尾三格（自测 0 / 相关 4 / 无溯源）不画进页面。
+- **core 扩展**：`ham_web_core::callsign` 新增 `EXAMPLE_CALL`、`CALLSIGN_EXAMPLES`、`AnatomySegment` / `CALLSIGN_ANATOMY` / `anatomy_segment`、`LookupGroup` / `LOOKUP_GROUPS` / `lookup_group` / `lookup_field_count`、`ONLINE_FIELDS`、`DX_FACT_IDS`、`REFERENCE_SECTIONS` / `reference_table_count` / `reference_row_count`（计数全由表长派生，26 = 5 + 4 + 10 + 7，12 = 5 + 4 + 3）；`ham_web_core::zone` 新增 `ZONE_SCHEMES`（两套分区制式）。新增 2 条单测（解剖条与结构表示例列一致、字段分组覆盖 12 项与 5 / 4 / 3 分组），`callsign` 共 29 条单测。
+- **样式与词条**：新分片 `kit/130-callsign.css`（109 个 `md-cls-*` 类，含 `md-cls-page` / `md-cls-title-en`；类名索引总 **8,701** / **296** 组），`.md-cls-page` 写入 `09-page-head.css` / `12-instrument.css` 的共享名单（`/callsign` 是 `index` 签名，不进 `interaction.css` 的 `read` 名单）；六块面板走 `ModernPanel` 默认正文内距（14px，不写 `flush`），分区分区格用 Gap Decorations。新增 52 条三语 `knowledge.cls-*` 词条，复用 `knowledge.zn-mode-aria`（分区制式）/ `knowledge.zn-count-zones`（CQ / ITU）/ `knowledge.rg-format-structure`（结构）/ `exam.class-column`（类别）/ `radio.rule`（规则）/ `radio.callsign-*` / `radio.dxf-*` / `radio.zone-*` / `shell.*` 等既有词条；中文含汉字的说明文字不低于 12px（`--md-text-xs` / `--md-text-3xs`），纯代码与数字微标按设计 9.5–11px。
+- **占位实测**：`Deferred` 占位 03 `21rem`（336px）/ 04 `60rem`（960px）/ 05 `26rem`（416px）/ 06 `15rem`（240px），开发构建三语 × 15 档（1440–320px，en / es 用路由注入的合并知识库词典）实测下限为 03 350px（zh-1440，无本机网格且已删除多余导语）、04 1021px（zh-1440）、05 448px（zh）、06 256px（en / es-1440），抬高汉字字号后只增不减；`callsign_modern.spec.ts`「首帧挂页头与 01 / 02，03–06 分批挂载且占位不高于实高」用 `MutationObserver` 守卫三语页头 + 01 + 02 同帧、03–06 延后，并逐语种 × 15 档断言挂载后高度不低于占位（见 [performance.md](../../engineering/performance.md#deferred-占位高度)）。
+
+### 10.1 相对设计板的有意取舍
+
+- **设计期说明删除**：页头签名徽标（`STATIC · 编译期` / `SIG · INDEX`）、`LIVE PARSE · 本地` 小标改为本地化「实时解析」、「示例呼号 · 产品默认值」、「示意样本 / 示意读数」条、各 `F.note` 派生说明（`本板只画静态样本，不实现解析器`、`4 张表与 6 条规则均来自 core 原文`、`状态矩阵 / 数据契约 / 版式 / 族级参考 / 页尾` 面板）与页尾三格（自测 0 / 相关 4 / 无溯源）都不进产品页；范围说明改为读者向「只做速查…」并去掉 `SCOPE：` 前缀，面板 meta 只留可读计数（`示例 BG4XYZ · 5 段`、`本地 12 项 · 在线 5 项`、`5 项 DX 判读`、`4 张表 · 26 表行 · 6 条规则`、`CQ 40 / ITU 90`、`5 条用法`）。
+- **断点归一化**：设计板 1023 / 900 / 720 / 480 收成 `width < 1024` / `width < 900` / `width < 720` / `width < 480`；页头右栏在 `<1024` 落到范围说明下方（共享仪器页头规则），标签左对齐铺满整宽。
+- **标题与字号**：沿用共享仪器页 30 / 26 / 24px（设计板 32 / 26 / 24px）；含汉字说明文字统一抬到 12px（设计板 11–11.5px），纯代码 / 数字微标按设计 9.5–11px。
+- **共享控件间距**：查询条与解析框走共享 `Field`，标签与控件间距为 6px（设计板 4px），属共享控件口径；查询条主块与示例块仍按原型底对齐（`align-items: flex-end`）。
+- **切片与英文小标**：页头计数放右栏标签（设计板位置）而 `InstrumentCounts::None`；段标签保留 `前缀 / PREFIX` 双语形态（en / es 同 grid 先例）；05 地图复用共享 `ZoneMap`（真实边界数据）而非设计板的静态示意 SVG（真实产品要能看当前实体高亮与近似着色；图例明写「边界与国界不重合 · 速查近似」）。
+- **状态与交互**：未输入时 02 只显示「输入呼号开始查询。」、03 不出现；未识别 / 缺网格 / 空日志 / 无 NEC 设计 / 在线失败各自给固定句；NEC 选择用 `SimpleSelect`（产品控件），示例呼号为 `<button>`（产品可点）；规则编号与非中国呼号类别沿用 core 现状（`BR` / `BS` 的 DXCC 数据缺口不改写）。
+
+<a id="review"></a>
+## 11. 审核与自查（2027-01-02）
+
+对照设计板 `pg_callsign` / `.s9-cls-*`、`docs/ui/modern.md` §4.3 / §4.6 / §5.3 与 `s9-product-copy-cleanup.md` §5 自查，处理项如下：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 |
+| --- | --- | --- | --- | --- |
+| C-01 | P1 | `MapPanel`（共享 `ZoneMap`） | 英文 / 西语下地图 `<title>` 仍输出 core 中文实体名，`callsign_modern.spec.ts` 的无中文残留断言失败 | `ZoneMap::title_of` 的实体名改走 `kt_tracked`；三语 `<title>` 随之翻译，像素风同受益 |
+| C-02 | P1 | `station_block.rs` | 台站字母范围列直接渲染 core 原文（`BA–BI、BK、BL`），知识库词典已有译文却未用 | 字母列也走 `kt_tracked`（与 `TableSection` 的像素风一致） |
+| C-03 | P2 | `130-callsign.css` | 多处中文说明文字用设计板 10.5–11.5px 字面值，低于本项目汉字 12px 口径 | 含汉字说明文字统一改 `--md-text-xs` / `--md-text-3xs`；纯代码 / 数字微标保留 9.5–11px；e2e 逐语种 × 15 档断言汉字叶子最小字号 ≥ 12px |
+| C-04 | P2 | `labels.rs` 计数词条 | 初版为 6 个计数词条配了 en / es 复数变体并用 `tp(变量 key)` 调用；`i18n-check` 报「配了复数变体但源码没有 `tp()` 字面量调用」，且新引入的 `fields / rows / rules` 可数名词让两条存量词条（`gear-measure-meta`、`aw-specimen-aria`）触发「一句话多个可数名词」 | 6 个计数词条改回普通字符串并用 `tf("字面量 key", …)`（计数固定 12 / 26 / 6 / 4 / 5，不涉及 count = 1）；`atlas-meta` 拆成 3 个单计数短语在 Rust 组合（`4 张表 · 26 表行 · 6 条规则`）；`i18n-check` 通过且不触碰存量词条 |
+| C-05 | P3 | `e2e/tests/callsign_modern.spec.ts` | 首版断言把块名当纯文本，实际 `.md-cls-atlas-name` 含字母 `A/B/C/D/E`；校验在线字段时把在线块两行算进了 12 项标签 | 断言改为含字母的完整文本、12 项标签限定到解码列与关系网格内 |
+| C-06 | P3 | `atlas_panel.rs` | 初版多留一段未用的 `ATLAS_ROWS` 常量与多余导入 | 删除 |
+| C-07 | P3 | 文档 | `docs/ui/modern-classes.md` 需要登记 `.md-cls-dx`（`dx-facts` 容器）与面板根类；`s9-product-copy-cleanup.md`、`modern.md`、`docs/README.md`、`ROADMAP.md`、`performance.md`、`perf-budget.json` 需同步 | 已逐处补齐（见 §12） |
+
+**有意保留**：范围说明保留「只做速查…本页不写日志、不改台站信息，也不替你做通联决定」与「分区地图是速查近似」；DX 面板保留 3 条读者向提示（foF2 模型 / 晨昏圈口径 / 增益口径）与 `radio.dxf-note` 脚注；地图图例保留「边界与国界不重合 · 速查近似」；台账脚保留「规则编号只表示阅读顺序」；示例呼号保留为可点按钮（设计板是 chip）。
+
+### 11.1 落地验证（2027-01-02）
+
+- 代码：`cargo fmt --all`、`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings` 通过；`cargo test -p ham-web-core --lib callsign`（29 项，含新增 2 项）与 `zone`（18 项）通过；`cargo test -p ham-web-app --tests callsign`（4 项）通过。
+- 守卫：`cargo make i18n-pack`（en / es 各 11,821 条）、`cargo make i18n-check`（三语齐、无死条目、中文释义唯一）、`cargo make check-ui`、`cargo make check-structure`（类名索引 8,701 个 `md-*` 类 / 296 组；首轮为 8,702，第二轮删除 `md-cls-dx-intro` 后为 8,701）、`cargo make e2e-check` 通过。
+- 行为（`E2E_BASE_URL=http://127.0.0.1:3000` 开发服）：`callsign_modern.spec.ts` **19 项**全绿（结构文案与三语译文、01 解析与 02 查询重算、地图切换与示例呼号在线查询、03 DX 判读与 NEC 增益、三语 × 15 档版式与溢出、原地切换语言、`Deferred` 分批挂载与占位、深浅色 × 三语 × 1440 / 390 axe 0 违规、像素风旧版冒烟）；`dx_facts.spec.ts` 28 项全绿（含三语 × 两套皮肤 320px 溢出）；`I18N_ONLY=/callsign E2E_UI_STYLE=modern i18n_layout.spec.ts` 3/3、`MOBILE_ONLY=/callsign E2E_UI_STYLE=modern mobile_overflow.spec.ts` 3/3、`i18n_plural.spec.ts` 2/2（已把 `/callsign` 加入路由表与现代名单）。
+- 门禁：`cargo make ci` 通过（check 全量 + release 前端构建 + size-check 68 项均在预算内）；release 实测：主包 wasm raw 19,836,400 B / br 3,756,926 B（预算 3,760,000 → 3,762,000 B，余量 5,074 B ≈ 0.13%）、样式表 br 206,344 B（预算 206,000 → 210,000 B，余量 3,656 B ≈ 1.74%）、JS 胶水 br 16,860 B、`sw.js` br 5,332 B；`perf-budget.json` 的 baseline 与 `docs/engineering/performance.md` §5.1 / §5.2 已同步。
+- 已知环境红：`callsign_insight.spec.ts` 的 en / es 档在 dev 服红，原因是 dev 服务器没有 `/data/knowledge-i18n/{lang}.json`（`postbuild` 才生成，见 [testing.md](../../engineering/testing.md) 已知失败 ①），非本页代码回归；release 口径由 `cargo make ci` 与上述 routeKnowledge 桩覆盖。
+
+<a id="review-2"></a>
+## 12. 第二轮审核与修复（2027-01-02）
+
+对照设计板 `pg_callsign` / `.s9-cls-*`、`docs/ui/modern.md` §5.3 与 `s9-product-copy-cleanup.md` 复核首轮落地，问题与处理如下（全部已修复）：
+
+| 编号 | 级别 | 位置 | 问题 | 处理 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| R-01 | P2 | `modern/decode_panel.rs`、`modern/online_block.rs`、`callsign_lookup.rs` | 在线补全结果与失败句不随输入失效：换呼号后仍挂着上一个呼号的姓名 / QTH / 国家，晚到响应还会覆盖当前查询 | 新增 `pages/callsign/online_lookup.rs`，现代风 `DecodePanel` 与像素风 `CallsignLookup` 共用 `OnlineLookup`；结果 / 失败 / loading 按「发起查询的呼号」与请求序号记账，输入换成别的呼号后旧结果不再显示、过期响应丢弃；`callsign_modern.spec.ts` 增「在线补全结果只对应当前查询呼号（换呼号后不残留旧资料）」 | 已修复 |
+| R-02 | P2 | `modern/dx_panel.rs`、`dx_facts_block.rs` | DX 判读状态机（`SolarApi` / 定时器 / `facts` Memo / NEC 求解与增益）在两套皮肤各复制一份；且 `home_grid` 变化未清旧增益 | 新增 `pages/callsign/dx_facts_state.rs`（`use_dx_facts_state`）承载共享状态机，两视图只保留 DOM；`Effect` 同时跟踪 `call` / `home_grid` / `picked` | 已修复 |
+| R-03 | P3 | `130-callsign.css:246` | 查询条 `align-items: flex-start` 与原型 `.s9-cls-query` 的 `flex-end` 不一致，未登记 | 改回 `flex-end`；共享 `Field` 的 6px 标签—控件间距（原型 4px）登记进 §10.1 | 已修复 |
+| R-04 | P3 | `modern/dx_panel.rs`、台账 A–E 块头 | 03 面板多出原型没有的 `radio.dxf-intro` 导语；台账块头缺原型的 ` · ` 分隔符（渲染成 `A呼号结构`） | 删除导语与 `.md-cls-dx-intro`（类名索引 8,702 → 8,701）；块头改为 `A · 呼号结构` 至 `E · 呼号规则`；e2e 断言同步 | 已修复 |
+| R-05 | P3 | 本文件 §12 引用 | 文档头部「见 §10–§12」与 C-07「见 §12」引用了不存在的章节 | 本节补齐 §12，并登记本轮修复与验证 | 已修复 |
+| R-06 | P3 | `interaction.css:109,114` | 把 `.md-cls-page` 加进 `[data-sig="read"]` 的排除名单，但 `/callsign` 是 `PageSignature::Index`，规则永不命中 | 从 `interaction.css` 的 `read` 名单移除 `.md-cls-page`；`09-page-head.css` / `12-instrument.css` 的共享名单保留 | 已修复 |
+| R-07 | P3 | `core/src/zone.rs:15` | `ZONE_SCHEMES` 注释声称切换器也按清单计数，实际 `MapPanel` 仍硬编码 CQ / ITU 两枚 chip | 注释改为「读数带按清单计套数；切换器仍只有 CQ / ITU 两档，上限取 `CQ_ZONE_MAX` / `ITU_ZONE_MAX`」 | 已修复 |
+
+### 12.1 第二轮验证（2027-01-02）
+
+- 代码：`cargo fmt --all --check` 通过；`cargo clippy -p ham-web-app --target wasm32-unknown-unknown -- -D warnings`、`cargo clippy -p ham-web-core -- -D warnings` 通过；`cargo test -p ham-web-core --lib callsign`（29 项）、`zone`（18 项）、`cargo test -p ham-web-app --tests callsign`（4 项）通过。
+- 守卫：`cargo make check-ui`、`cargo make check-structure`（类名索引 8,701 个 `md-*` 类 / 296 组，文档 §N 引用可解析）、`cargo make i18n-check`（三语各 11,821 条、无死条目）、`cargo make e2e-check` 通过。
+- 行为（`E2E_BASE_URL=http://127.0.0.1:3000` 开发服）：`callsign_modern.spec.ts` **20 项**全绿（含新增在线补全换呼号回归、三语 × 15 档版式、axe、首帧占位）；`dx_facts.spec.ts` 21 项全绿（两套皮肤共用状态机回归）；`callsign_insight.spec.ts` 中文 5 项全绿（含 `?call=` 深链只查一次）；`i18n_plural.spec.ts` 2 项全绿。
+- 占位：删除 03 多余导语后重测三语 × 15 档下限为 350 / 1021 / 448 / 256px（03–06），`DX_PLACEHOLDER` 22rem → 21rem（352 → 336px），`performance.md` 与 §10 占位记录已同步。
+- 未复跑：`cargo make ci` / `build-web` / `size-check` / 全量 e2e（按 review 验证节奏不重复跑；首轮 `cargo make ci` 记录见 §11.1，本轮改动未改 i18n 包与 perf-budget.json）。

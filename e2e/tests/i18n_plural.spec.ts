@@ -45,6 +45,7 @@ const ROUTES = [
   "/flashcards",
   "/log",
   "/grid",
+  "/callsign",
   "/grid-map",
   "/dxcc-map",
   "/zone-map",
@@ -86,6 +87,7 @@ const SEED = (lang: string) => {
   // 操作证类别与波段组、法规逐章引用数、APRS 每个频点的区域数都只在现代风展示。
   if ([
     "/grid",
+    "/callsign",
     "/license-classes",
     "/radio-law",
     "/aprs",

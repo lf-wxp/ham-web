@@ -1,43 +1,22 @@
 //! 呼号查询：本地离线解析 + 可选的在线资料补全。
 
 use ham_web_core::award_progress::CONTINENTS;
-use ham_web_core::callsign::parse_callsign;
+use ham_web_core::callsign::{CALLSIGN_EXAMPLES, parse_callsign};
 use ham_web_core::dxcc::lookup;
 use ham_web_core::logbook::StationInfo;
 use ham_web_core::most_wanted::wanted_prefix;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
 use super::dx_facts_block::DxFactsBlock;
+use super::online_lookup::use_online_lookup;
 use crate::data;
 use crate::i18n::{t, tf};
 use crate::pages::log::use_log_store;
 use crate::ui::{Button, Input, Size, Variant};
 use crate::util::storage;
 
-/// 示例呼号，便于一键试查。
-const EXAMPLES: &[&str] = &["BG4XYZ", "JA1ABC", "K1ZZ/QRP", "P5ABC", "BV9PAA"];
-
-/// `/api/callsign` 返回的操作员公开资料。
-#[derive(serde::Deserialize, Clone)]
-struct OnlineInfo {
-  #[serde(default)]
-  name: String,
-  #[serde(default)]
-  grid: String,
-  #[serde(default)]
-  qth: String,
-  #[serde(default)]
-  country: String,
-  #[serde(default)]
-  source: String,
-}
-
 #[component]
 pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
-  let online = RwSignal::new(None::<OnlineInfo>);
-  let loading = RwSignal::new(false);
-  let failed = RwSignal::new(false);
   // 自己的日志与本台网格：查询结果里要回答「我打过吗、在哪个方向、多远」。
   let store = use_log_store();
   // 网格用信号存并在查询时重读：站信息页改完之后，本页不该继续用挂载时的旧值算方位。
@@ -46,42 +25,13 @@ pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
       .map(|s| s.gridsquare)
       .unwrap_or_default(),
   );
-
-  let run_online = move || {
+  // 在线补全按「发起查询的呼号」记账：输入换成别的呼号后旧结果 / 失败句不再显示，
+  // 晚到的响应也不会覆盖当前查询（详见 `online_lookup.rs`）。
+  let online_lookup = use_online_lookup(input, home_grid);
+  let loading_now = move || {
     let call = input.get().trim().to_ascii_uppercase();
-    if call.len() < 3 {
-      crate::ui::push_error(t("radio.enter-a-callsign-of"));
-      return;
-    }
-    home_grid.set(
-      storage::get_json::<StationInfo>("station-info")
-        .map(|s| s.gridsquare)
-        .unwrap_or_default(),
-    );
-    loading.set(true);
-    failed.set(false);
-    online.set(None);
-    spawn_local(async move {
-      let url = format!(
-        "/api/callsign?callsign={}",
-        js_sys::encode_uri_component(&call)
-      );
-      match data::fetch_external_json::<OnlineInfo>(&url).await {
-        Ok(info) => online.set(Some(info)),
-        Err(_) => failed.set(true),
-      }
-      loading.set(false);
-    });
+    online_lookup.matches(&call) && online_lookup.loading.get()
   };
-
-  // 带 `?call=` 打开时自动查询一次在线资料。
-  // `untrack`：`run_online` 内部读了 `input`，不隔离的话 Effect 会订阅它，
-  // 之后每敲一个字符都会重新发一次 `/api/callsign`。
-  Effect::new(move |_| {
-    if !input.get_untracked().trim().is_empty() {
-      untrack(run_online);
-    }
-  });
 
   // 只跟「有没有呼号」：整块的存活不该随每个字符重建（重读设计册、重拉太阳数据、重建定时器）。
   let has_call = Memo::new(move |_| !input.get().trim().is_empty());
@@ -211,12 +161,12 @@ pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
         <Button
           variant=Variant::Default
           size=Size::Default
-          on_click=Callback::new(move |_| run_online())
+          on_click=Callback::new(move |_| online_lookup.query(input, home_grid))
         >
-          {move || if loading.get() { t("log.looking-up") } else { t("radio.online-lookup") }}
+          {move || if loading_now() { t("log.looking-up") } else { t("radio.online-lookup") }}
         </Button>
         <div class="flex flex-wrap items-center gap-1.5">
-          {EXAMPLES
+          {CALLSIGN_EXAMPLES
             .iter()
             .map(|&ex| {
               view! {
@@ -225,7 +175,7 @@ pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
                   class="border px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   on:click=move |_| {
                     input.set(ex.to_owned());
-                    run_online();
+                    online_lookup.query(input, home_grid);
                   }
                 >
                   {ex}
@@ -281,7 +231,9 @@ pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
       }}
 
       {move || {
-        if failed.get() {
+        let call = input.get().trim().to_ascii_uppercase();
+        let matched = online_lookup.matches(&call);
+        if matched && online_lookup.failed.get() {
           return view! {
             <p class="border-t px-4 py-3 text-xs text-muted-foreground">
               {move || t("radio.online-data-is-unavailable")}
@@ -289,8 +241,8 @@ pub fn CallsignLookup(input: RwSignal<String>) -> impl IntoView {
           }
           .into_any();
         }
-        online
-          .get()
+        let info = if matched { online_lookup.online.get() } else { None };
+        info
           .map(|info| {
             let fields: Vec<(&'static str, String)> = vec![
               ("radio.name", info.name.clone()),
