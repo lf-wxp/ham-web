@@ -305,35 +305,58 @@ ease    --md-ease（标准）· --md-ease-out（入场）
 现代风全站共用的固定底纹层，挂在 App 外壳、`#route-content` 之外（不随换页重建，也不跟路由入场动画）。
 画面表达「无线电从地面通到全球与太空」：**静态层**是上方稀疏星点（纯 CSS 径向渐变）与底部一条超大半径
 1px 地球地平线（两道内圈纬线）；**全屏极光（`body::before`）与噪点同样保持静态**——大面积逐帧合成最费电；
-动态只做「细线与小环」：地平线上方三条电离层弧线（椭圆上沿，缓慢水平往复）、一条 210s 绕地一圈的轨道卫星、
-一条 SDR 瀑布扫描微光、两圈错相的信标脉冲（每约 28s 一轮，从地平线上某点向上扩散）。
-只动 `transform` / `opacity`，不写 `filter: blur` / `backdrop-filter`、不用图片资源；颜色只取 `--md-blue` / `--md-violet`，
+动态只做「细线与小环」：地平线上方三条电离层弧线（椭圆上沿，缓慢水平往复；三条弧上各有一段 64px 短亮迹
+（2px 亮头 + 8px 辉光）沿弧滑行，12 / 15 / 18s 错峰）、两条绕地轨道卫星（210s 圆轨带 30px 渐隐拖尾；90s 椭圆反向轨，倾斜 -18°）、
+一条 SDR 瀑布扫描微光、两圈错相的信标脉冲（每约 28s 一轮，从地平线上某点向上扩散）、
+三颗呼吸星点（9 / 13 / 17s 错峰明暗，与星空锚点重合）、信标圆心处的地面台站光点与沿地平线缓移的 180px 微光、
+一条约 55s 才划过一次（单次约 2s）的 1px 偶发流星。
+**换页联动**：非首屏且不在首页的换页时路由过渡（`RouteTransition`）挂 `html[data-live-bg-burst]`，`.md-live-burst` 从台站锚点向上放两圈错相的
+**一次性**半圆波（约 1.1s，取 `--md-dur-scan` 的两倍；第二圈延迟 `--md-dur-live-burst-gap`），与常驻循环区分；首屏不触发（交给整页入场），
+首页路由也不写（首页收起换页脉冲），静默 / 做题页 / 减少动效不播（浅色照常播）。
+只动 `transform` / `opacity` / `translate`（椭圆第二轨道的卫星点与弧线亮迹用 `offset-path` + `offset-distance`，
+由 `@supports (offset-path: ellipse(1px 1px at 50% 50%))` 门控，不支持时这两项不画），不写 `filter: blur` / `backdrop-filter`、不用图片资源；颜色只取 `--md-blue` / `--md-violet`，
 **不用橙**（橙是行动色）；卡片保持不透明，动效只在页面留白、页头上下与章节缝隙里透出。
-首页首屏 `.md-hero-band.md-home-hero` 不铺实心底（`01-base.css`），站点级极光与动态背景在首屏同样透出。
+首页首屏 `.md-hero-band.md-home-hero` 不铺实心底（`01-base.css`）；但首屏自带可交互传播模拟（电离层弧线 / 轨道环 / 信标脉冲），
+站点动态背景在首页由 `html[data-live-bg-quiet="home"]` 收起与示意同构的 `.md-live-trace` / `.md-live-orbit` / `.md-live-sweep` /
+`.md-live-ping` / `.md-live-station` / `.md-live-meteor` / `.md-live-burst`，只留星空、呼吸星点与地球地平线；其它页面背景照常全开。
 
-- **落点**：`kit_modern/live_bg.rs`（`LiveBackground`：渲染九元素装饰层 + 采集环境写属性）、
+- **落点**：`kit_modern/live_bg.rs`（`LiveBackground`：渲染十六元素装饰层 + 采集环境写属性 + 首页收起属性 + `arm_burst` / `fire_burst` 写换页脉冲）、
   `style/modern/kit/105-live-bg.css`（层与档位样式）、`ham_web_core::live_bg`（档位解析纯逻辑 + 单测）、
+  `motion.rs`（`RouteTransition` 在非首屏换页时与整页入场共用一次强制回流写换页脉冲）、
+  `kit_modern/page_mode.rs`（做题页路由清单 `is_quiz_route`：换页脉冲在这些路由上不写）、
   `kit_modern/settings.rs`（设置抽屉「外观」模块的「动态背景」一行：自动 / 完整 / 静默）。
-- **属性**：实际档位写 `<html data-live-bg="full|lite|static">`，CSS 只认它；页面不可见时挂 `data-live-bg-paused` 暂停全部循环。
+- **属性**：实际档位写 `<html data-live-bg="full|lite|static">`，CSS 只认它；页面不可见时挂 `data-live-bg-paused` 暂停全部循环
+  （含第二轨道点与弧线亮迹的伪元素动画）。
+  换页时写 `data-live-bg-burst`（`arm_burst` 先摘属性，与整页入场共用同一次强制回流后再由 `fire_burst` 挂回；CSS 动画播完自然停在透明态，不用定时器清理）；
+  静默档、首页与做题页路由不写换页脉冲（进这些页面时顺手清掉上一页残留的属性）；首页另写 `data-live-bg-quiet="home"`
+  （离开首页摘掉，不改写档位属性）；四个属性都由 `LiveBackground` 在卸载（切回像素风）时摘掉。
   没有 rAF、没有定时器。做题页（`body[data-page-mode]` 为 practice / exam / quiz）与打印由 CSS 直接隐藏层（不改写档位属性），
   系统减少动态效果同样不画。`navigator.connection` 的 `change` 会重算省流 / 慢网档位。
 - **档位**（`auto` 偏好，缺省）：
 
 | 档位 | 条件 | 画面 |
 |---|---|---|
-| 完整 `full` | 桌面且非手持、插电 / 无电池信息、未省流、非慢网 | 静层（星空 + 地球地平线）+ 3 条电离层弧线 + 轨道卫星 + 瀑布扫描 + 两圈脉冲 |
-| 轻动 `lite` | 移动 / 平板（`(hover: none) and (pointer: coarse)` 或 `<768`），或电池供电但电量 >20% | 静层 + 2 条弧线（更慢、更淡），无轨道 / 扫描 / 脉冲 |
+| 完整 `full` | 桌面且非手持、插电 / 无电池信息、未省流、非慢网 | 静层（星空 + 呼吸星点 + 地球地平线 + 台站光点）+ 3 条电离层弧线 + 三条弧亮迹 + 圆轨与椭圆第二轨道卫星 + 瀑布扫描 + 两圈脉冲 + 台站微光 + 偶发流星 + 换页一次性脉冲 |
+| 轻动 `lite` | 移动 / 平板（`(hover: none) and (pointer: coarse)` 或 `<768`），或电池供电但电量 >20% | 静层（星空 + 呼吸星点 + 地球地平线 + 台站光点）+ 2 条弧线（更慢、更淡，带亮迹）+ 换页一次性脉冲，无轨道 / 扫描 / 脉冲 / 台站微光 / 流星 |
 | 静默 `static` | 偏好关闭、系统减少动效、站内动效降级、省流（`saveData`）、慢网（3g 及以下）、电池 ≤20% 且未充电 | 整层不画（`display: none`，与没有动态背景时一致） |
 
 - **优先级**：关闭 / 系统减弱动效 / 站内动效降级 / 省流 / 慢网始终静默，用户选「完整」也不能覆盖；
   「完整」可覆盖自动档对移动端与电池供电（含低电量）的降档。电池状态用 `navigator.getBattery()` 渐进增强（Chromium 有；
-  Safari / Firefox 读不到就按设备默认档）。浅色模式只留一条极淡地球地平线，不画星空、弧线、轨道、扫描与脉冲。
+  Safari / Firefox 读不到就按设备默认档）。**浅色模式**隐藏静态星空底点，其余动态层（呼吸星点、弧线含亮迹、两条轨道、
+  扫描、脉冲、台站光点与微光、流星、换页脉冲）全部保留：细线和小点改用更实的蓝 / 紫墨色（弧线 32–46%、轨道 40–44%、
+  扫描 / 脉冲 / 换页脉冲 68%）补足亮底对比，去掉大面积辉光与地球柔光，只画 1px 线与 2–8px 小点；浅色 `lite` 档同样保留
+  前两条弧线与亮迹。
 - **偏好**：`ui:liveBg`（`auto` / `full` / `off`，默认 `auto`；设置里显示「自动 / 完整 / 静默」），设备专属、不同步（见 `docs/reference/storage.md`）。
 - **设计板同步**：S9 画布用同一套层与三档（`.s9-live-bg`）：`html[data-live-bg="full|lite|static"]` 是生效档位，
   `html[data-live-bg-pref="auto|full|off"]` 是设置抽屉偏好；`S9.liveBgTier()` 按视口预览宽度 `<768`（桌面/嵌入预览）、
   做题板（`practice` / `exam` / `pg_battle` / `pg_daily_challenge` 静默）、`prefers-reduced-motion` 与动效降级解析。
-  `lite` 留静层与前两条弧线（180s、更淡）、无轨道 / 扫描 / 脉冲，`static` 整层不画；浅色只留一条极淡地球地平线；打印与减少动效静默。
-  设置抽屉「动态背景」仍是自动 / 完整 / 静默三档；动效时长两份同名 token（`tokens.css` 与生成的 `s9-embed-base.css`）取值一致。
+  新增的呼吸星点、卫星拖尾、椭圆第二轨道、弧线亮迹、台站光点与微光、偶发流星与换页一次性脉冲（`S9.burstLiveBg()` 在 `S9.setBoard` 真正切板时挂
+  `html[data-live-bg-burst]`，首屏与首页不播）逐项同口径；home 板由 `S9.syncLiveBg()` 写 `html[data-live-bg-quiet="home"]`
+  收起与传播模拟同构的层，只留星空、呼吸星点与地球地平线；椭圆点与弧线亮迹同样走 `offset-path` 并有 `@supports` 门控；`lite` 留静层（星空 + 呼吸星点 + 地球地平线 + 台站光点）与前两条弧线（180s、更淡，带亮迹）、
+  无轨道 / 扫描 / 脉冲 / 台站微光 / 流星，`static` 整层不画；浅色隐藏静态星空底点，其余动态层提亮墨线保留；打印与减少动效静默。
+  设置抽屉「动态背景」仍是自动 / 完整 / 静默三档；动效时长两份同名 token（`tokens.css` 与生成的 `s9-embed-base.css`）取值一致
+  （新增 `--dur-live-twinkle-a/b/c` / `--dur-live-ground` / `--dur-live-meteor` / `--dur-live-orbit-b` / `--dur-live-signal-a` / `--dur-live-signal-b` / `--dur-live-signal-c` / `--dur-live-burst-gap`（产品同名 `--md-dur-live-burst-gap`），
+  换页脉冲取 `--dur-scan` 的两倍）。
 
 ### 页头右栏与窄屏示意
 
@@ -942,6 +965,7 @@ kit::table_cell_class("align-top") // 现代：只有 extra / 像素：border px
 | `:has()` | 105 | 121 | 15.4 | **不是硬性要求**：版式不用它，焦点环有回退，其余是装饰（见下） |
 | `@supports selector()` | 83 | 69 | 14.1 | 回退机制本身，比 `:has()` 早得多 |
 | `@property` | 85 | 128 | 16.4 | 渐进：缺失时焦点卡 hover 的颜色变化是「切」而不是「过渡」 |
+| `offset-path` + `offset-distance` | 56 | 72 | 16 | 渐进：动态背景的椭圆第二轨道卫星点与弧线亮迹用它；整段包在 `@supports (offset-path: ellipse(1px 1px at 50% 50%))` 内，缺失时只少这两项，弧线 / 圆轨 / 其余层照常 |
 | `animation-timeline` | 115 | 159 | 26 | 渐进：已在 `@supports` 内，缺失时顶栏底边刻度不点亮（无阅读进度） |
 | View Transitions | 109 | 144 | 18 | 渐进：仅现代风明暗主题切换使用（`theme.rs`，从触发点圆形揭示）；不支持时同步直接切换。调谐台跳转曾用，因拍快照冻结数秒已改回普通换页（实测 4038 ms → 25–39 ms，见 `interaction.md` 硬约束 1） |
 

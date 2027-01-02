@@ -328,6 +328,8 @@ html[data-ui-style="modern"] {
   /* 一次性长动作（按压扩散环、扫描）单独一档：560ms 与设计板 `--dur-scan` 同值，
      Rust 侧的清理定时器直接读它（`presence::scan_ms`，`.md-ping` 播完自删）。 */
   --md-dur-scan: 560ms;
+  /* 换页一次性脉冲第二圈的起步延迟（与设计板 `--dur-live-burst-gap` 同值）。 */
+  --md-dur-live-burst-gap: 160ms;
   /* 循环呼吸（当前格闪烁）的周期：不是进出场，不占 `--md-dur*` 档位。 */
   --md-dur-pulse: 1000ms;
 

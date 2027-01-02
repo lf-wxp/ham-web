@@ -522,8 +522,9 @@ pub fn RouteTransition() -> impl IntoView {
   Effect::new(move |_| {
     let path = location.pathname.get();
     let from = previous.get_value();
+    let first_visit = from.is_none();
     crate::kit_modern::interaction::apply_route_signature(&path, from.as_deref());
-    previous.set_value(Some(path));
+    previous.set_value(Some(path.clone()));
     beat.update(|n| *n += 1);
     // 现代风的入场登记要等 DOM 写完之后再做：Leptos 的更新是异步的，
     // 这里同步查 `.md-page` 只会拿到上一页的节点。
@@ -551,8 +552,13 @@ pub fn RouteTransition() -> impl IntoView {
     // 两次改动合并成「类名没变」，动画不会重播。
     let list = el.class_list();
     let _ = list.remove_1(PAGE_ENTER);
+    // 换页脉冲（首屏不播）与整页入场共用这一次强制回流：先摘触发属性，回流后再挂回去。
+    let burst = !first_visit && crate::kit_modern::live_bg::arm_burst(&path);
     let _ = el.get_bounding_client_rect();
     let _ = list.add_1(PAGE_ENTER);
+    if burst {
+      crate::kit_modern::live_bg::fire_burst();
+    }
   });
 
   view! {

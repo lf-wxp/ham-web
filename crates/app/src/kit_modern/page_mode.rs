@@ -33,6 +33,18 @@ fn clear_if(mode: &str) {
   }
 }
 
+/// 这些路由的页面会通过 [`use_page_mode`] 把 `data-page-mode` 写到 `<body>`（practice / exam / quiz）。
+///
+/// 路由表与 `app/main_content.rs` 的四个 `<Route>` 一一对应；换页脉冲在这些页面上不写，
+/// 因为那一刻 `data-page-mode` 可能还没落到 `<body>`（页面组件的 effect 晚于换页 effect），
+/// 只能按目的地路径提前判掉。
+pub fn is_quiz_route(path: &str) -> bool {
+  matches!(
+    ham_web_core::interaction::normalize_path(path),
+    "/practice" | "/exam" | "/battle" | "/daily-challenge"
+  )
+}
+
 /// 声明「当前页面是 `mode` 形态」。必须在页面组件体（或与根节点同生命周期的闭包）里调用一次。
 pub fn use_page_mode(mode: &'static str) {
   Effect::new(move |_| {

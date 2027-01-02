@@ -217,13 +217,23 @@ transition: transform var(--motion-fast) var(--ease-out-expo);
   高频的翻题 / 换页仍然禁用（原因见 `interaction.md` 硬约束 1）。
 - 现代风**不用 `steps()`**，像素风**不用平滑缓动**；两套皮肤的动画不要互相借用（现代风的单选框曾借用像素风的
   `motion-check`，逐格跳的动画漏进了平滑的界面里）。
-- **全站动态背景（静默频段）**：现代风只跑「细线与小环」四个常驻循环（`.md-live-trace` 92–150s 往复、
-  `.md-live-orbit` 210s 绕地一圈、`.md-live-sweep` 120s 扫过、`.md-live-ping` 两圈错相 28s 周期；常驻氛围循环可写字面量），
-  星空、地球地平线与全屏极光保持静态。
+- **全站动态背景（静默频段）**：现代风只跑「细线与小环」的常驻循环（`.md-live-trace` 92–150s 往复、
+  `.md-live-trace[data-trace="a"]::before` / `[data-trace="b"]::before` / `[data-trace="c"]::before` 弧线亮迹 12 / 15 / 18s 沿椭圆上沿滑行、
+  `.md-live-orbit` 210s 圆轨一圈、`.md-live-orbit[data-orbit="b"]::after` 90s 反向椭圆轨一圈、
+  `.md-live-sweep` 120s 扫过、`.md-live-ping` 两圈错相 28s 周期、
+  `.md-live-twinkle` 三颗 9 / 13 / 17s 明暗、`.md-live-station::after` 120s 沿地平线微移、
+  `.md-live-meteor` 55s 一轮单次划过；常驻氛围循环可写字面量），
+  星空、地球地平线与全屏极光保持静态。弧线亮迹与椭圆轨道点用 `offset-path` + `offset-distance`
+  （`@supports` 门控，不支持时这两项不画），其余循环只走 `transform` / `opacity` / `translate`。
   档位落 `<html data-live-bg>`（`full` / `lite` / `static`，规则见 [`modern.md`](modern.md) §3「动态背景（静默频段）」）：
-  静默档整层 `display: none`、轻动档去掉轨道 / 扫描 / 脉冲；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
-  页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环。层与控制器落点见 `kit_modern/live_bg.rs`、
-  `style/modern/kit/105-live-bg.css`。
+  静默档整层 `display: none`、轻动档去掉轨道 / 第三条弧（前两条弧的亮迹保留）/ 扫描 / 脉冲 / 台站微光 / 流星；系统减少动效 / 动效降级 / 省流 / 做题页 / 打印都不画，
+  首页（`html[data-live-bg-quiet="home"]`）因首屏自带传播模拟，收起轨道 / 弧线 / 扫描 / 脉冲 / 台站 / 流星 / 换页脉冲，只留星空、呼吸星点与地球地平线（产品与 S9 home 板同口径）；
+  页面不可见时控制器挂 `data-live-bg-paused` 暂停全部循环（含轨道点与弧线亮迹的伪元素、`.md-live-burst` 与其伪元素）。
+  **换页一次性脉冲**：非首屏且不在首页的换页时 `motion::RouteTransition` 在重播整页入场的同一次强制回流里
+  摘 → 挂 `data-live-bg-burst`（`live_bg::arm_burst` / `fire_burst`），`.md-live-burst` 与其第二圈
+  （延迟 `--md-dur-live-burst-gap`）播一遍 `--md-dur-scan` × 2 的展开波后
+  自然停在透明态，不用定时器清理；首屏 / 首页 / 静默 / 做题页 / 减少动效不播（浅色照常播）。层与控制器落点见 `kit_modern/live_bg.rs`、
+  `kit_modern/page_mode.rs`（做题页路由）、`motion.rs`（`RouteTransition`）、`style/modern/kit/105-live-bg.css`。
 - 减少动态效果：`tokens.css` 的 `@media (prefers-reduced-motion: reduce)` 把 `.md-root` 与各个 Portal 出来的表面
   （对话框 / 抽屉 / 调谐台 / 气泡 / Toast / 提示气泡 / 页内菜单的悬浮按钮）的时长压到 1ms。
   **新增一个 Portal 表面，要把它的根类加进这份名单。** 全站动态背景 `.md-live-bg` 不在 `.md-root` 里，

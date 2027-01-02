@@ -1,15 +1,20 @@
 //! 现代风「静默频段」动态背景：固定装饰层 + 档位控制器。
 //!
-//! 画面在 `style/modern/kit/105-live-bg.css`（静态星空与地球地平线、绕地轨道卫星、
-//! 三条电离层弧线、瀑布扫描、地平线上方两圈信标脉冲），
-//! 档位规则在 `ham_web_core::live_bg`（纯逻辑 + 单测）。这里只做两件事：
+//! 画面在 `style/modern/kit/105-live-bg.css`（静态星空与地球地平线、呼吸星点、绕地轨道卫星
+//! 与拖尾、椭圆第二轨道、三条电离层弧线与主弧亮迹、瀑布扫描、地平线上方两圈信标脉冲与台站光点、
+//! 偶发流星），
+//! 档位规则在 `ham_web_core::live_bg`（纯逻辑 + 单测）。这里只做三件事：
 //! 1. 采集浏览器环境（系统减弱动效 / 站内动效降级 / 省流 / 电池 / 手持设备）与用户偏好，
-//!    把实际档位写到 `<html data-live-bg>`，CSS 一处响应；
-//! 2. 页面不可见时挂 `data-live-bg-paused` 暂停循环，切回可见摘掉。
+//!    把实际档位写到 `<html data-live-bg>`，CSS 一处响应；首页路由另写 `data-live-bg-quiet="home"`；
+//! 2. 页面不可见时挂 `data-live-bg-paused` 暂停循环，切回可见摘掉；
+//! 3. 换页时写一次 `data-live-bg-burst`，让背景从台站锚点放一圈一次性信标脉冲。
 //!
 //! 不用 rAF、不用定时器：环境不变就不占主线程；只在事件（媒体查询、电池、连接、可见性、偏好）到来时重算。
 //! 组件只挂在现代风（`app/mod.rs` 按风格分支），卸载（切回像素风）时摘掉属性与全部监听。
-//! 做题页（`body[data-page-mode]`）与浅色、打印由 CSS 直接不显示 / 只留一条弧线，不必经过控制器。
+//! 做题页（`body[data-page-mode]`）与打印、系统减少动态效果由 CSS 直接不显示这一层；浅色照常画
+//! （CSS 提亮墨线），换页脉冲在静默 / 首页 / 做题页 / 像素风下不写（首页与做题页按目的地路由提前判掉）。
+//! 首页首屏自带可交互传播模拟（轨道环 / 电离层弧线 / 信标脉冲），动态背景在首页收起与示意同构的层，
+//! 只留星空、呼吸星点与地球地平线。
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -18,6 +23,7 @@ use ham_web_core::live_bg::{
   LOW_BATTERY_LEVEL, LiveBgEnv, LiveBgTier, is_slow_network, resolve_tier,
 };
 use leptos::prelude::*;
+use leptos_router::hooks::use_location;
 use send_wrapper::SendWrapper;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
@@ -28,6 +34,10 @@ use crate::util::{document, window};
 
 const TIER_ATTR: &str = "data-live-bg";
 const PAUSED_ATTR: &str = "data-live-bg-paused";
+/// 换页脉冲的一次性触发属性：CSS 看到它就把 `.md-live-burst` 播一遍。
+const BURST_ATTR: &str = "data-live-bg-burst";
+/// 首页收起属性：首屏自带传播模拟，CSS 据此收起与示意同构的层。
+const QUIET_ATTR: &str = "data-live-bg-quiet";
 const REDUCED_QUERY: &str = "(prefers-reduced-motion: reduce)";
 /// 移动 / 平板：无悬停的粗指针，或窄视口（与 `docs/ui/modern.md` 的外壳断点 768 同值）。
 const HANDHELD_QUERY: &str = "(hover: none) and (pointer: coarse), (max-width: 767px)";
@@ -139,6 +149,10 @@ fn set_tier(tier: LiveBgTier) {
     return;
   }
   let _ = root.set_attribute(TIER_ATTR, tier.as_str());
+  // 进静默档时把换页脉冲的触发属性一并摘掉，之后恢复完整档不会再补播一次旧脉冲。
+  if tier == LiveBgTier::Static {
+    let _ = root.remove_attribute(BURST_ATTR);
+  }
 }
 
 /// 用当前偏好与当前环境重算档位。
@@ -146,6 +160,53 @@ fn refresh(prefs: DisplayPrefs, env: &Rc<RefCell<LiveBgEnv>>) {
   let mut state = *env.borrow();
   state.motion_off = !prefs.pixel_motion_now();
   set_tier(resolve_tier(prefs.live_bg_now(), state));
+}
+
+/// 首页路由：首屏自带可交互传播模拟（轨道环 / 电离层弧线 / 信标脉冲），
+/// 站点动态背景在这条路由上收起与示意同构的层，换页脉冲也不写。
+fn is_home(path: &str) -> bool {
+  ham_web_core::interaction::normalize_path(path) == "/"
+}
+
+/// 按当前路径写 / 摘首页收起属性（`<html data-live-bg-quiet="home">` 的唯一写入者）。
+fn apply_quiet(path: &str) {
+  let Some(root) = document().document_element() else {
+    return;
+  };
+  if is_home(path) {
+    let _ = root.set_attribute(QUIET_ATTR, "home");
+  } else {
+    let _ = root.remove_attribute(QUIET_ATTR);
+  }
+}
+
+/// 换页脉冲第一步（由 `motion::RouteTransition` 在非首屏换页时调用）：先摘掉上一次的触发属性，
+/// 返回这次是否需要在调用方的强制回流之后调用 [`fire_burst`] 把属性挂回去。
+///
+/// 与整页入场共用同一次强制回流，所以这里不再单独 `get_bounding_client_rect()`。
+/// CSS 动画重播一次（约 1.1s）后自然停在透明态，不用定时器清理。静默档整层不画、做题页
+/// （按目的地路由提前判掉）由 CSS 整层隐藏、首页收起整组同构层、像素风没有这一层，这几种情况
+/// 都不挂回属性，同时顺手清掉上一页残留的触发属性；浅色照常播（CSS 负责把描边提亮到纸面可读的墨色）。
+pub fn arm_burst(path: &str) -> bool {
+  let doc = document();
+  let Some(root) = doc.document_element() else {
+    return false;
+  };
+  let _ = root.remove_attribute(BURST_ATTR);
+  if super::page_mode::is_quiz_route(path) || is_home(path) {
+    return false;
+  }
+  if root.get_attribute(TIER_ATTR).as_deref() == Some("static") {
+    return false;
+  }
+  matches!(doc.query_selector(".md-live-bg"), Ok(Some(_)))
+}
+
+/// 换页脉冲第二步：调用方完成强制回流之后挂回触发属性，让 CSS 动画重播一遍。
+pub fn fire_burst() {
+  if let Some(root) = document().document_element() {
+    let _ = root.set_attribute(BURST_ATTR, "");
+  }
 }
 
 /// 页面不可见时暂停全部循环动画（`animation-play-state: paused`）。
@@ -164,6 +225,10 @@ fn apply_paused() {
 #[component]
 pub fn LiveBackground() -> impl IntoView {
   let prefs = use_display_prefs();
+  let location = use_location();
+  // 首帧前先落一次首页收起标记：Effect 晚于首帧的话会闪一帧完整背景。
+  apply_quiet(&location.pathname.get_untracked());
+  Effect::new(move |_| apply_quiet(&location.pathname.get()));
   let connection = connection_value();
   let env = Rc::new(RefCell::new(LiveBgEnv {
     reduced_motion: media_matches(REDUCED_QUERY),
@@ -311,20 +376,29 @@ pub fn LiveBackground() -> impl IntoView {
     if let Some(root) = root_guard.take() {
       let _ = root.remove_attribute(TIER_ATTR);
       let _ = root.remove_attribute(PAUSED_ATTR);
+      let _ = root.remove_attribute(BURST_ATTR);
+      let _ = root.remove_attribute(QUIET_ATTR);
     }
   });
 
   view! {
     <div class="md-live-bg" aria-hidden="true">
       <span class="md-live-stars"></span>
+      <span class="md-live-twinkle" data-star="a"></span>
+      <span class="md-live-twinkle" data-star="b"></span>
+      <span class="md-live-twinkle" data-star="c"></span>
       <span class="md-live-earth"></span>
       <span class="md-live-trace" data-trace="a"></span>
       <span class="md-live-trace" data-trace="b"></span>
       <span class="md-live-trace" data-trace="c"></span>
       <span class="md-live-orbit"></span>
+      <span class="md-live-orbit" data-orbit="b"></span>
       <span class="md-live-sweep"></span>
       <span class="md-live-ping"></span>
       <span class="md-live-ping" data-ping="b"></span>
+      <span class="md-live-station"></span>
+      <span class="md-live-meteor"></span>
+      <span class="md-live-burst"></span>
     </div>
   }
 }

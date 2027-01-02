@@ -229,8 +229,18 @@
   --dur-live-trace-c: 92s;
   --dur-live-trace-lite: 180s;
   --dur-live-orbit: 210s;
+  --dur-live-orbit-b: 90s;
+  --dur-live-signal-a: 12s;
+  --dur-live-signal-b: 15s;
+  --dur-live-signal-c: 18s;
   --dur-live-sweep: 120s;
   --dur-live-ping: 28s;
+  --dur-live-twinkle-a: 9s;
+  --dur-live-twinkle-b: 13s;
+  --dur-live-twinkle-c: 17s;
+  --dur-live-ground: 120s;
+  --dur-live-meteor: 55s;
+  --dur-live-burst-gap: 160ms;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --tower-glow: rgba(111, 140, 255, .14);
   /* 统一动画标准：所有时长只在这里写一次，组件与页面一律取 token，不写裸毫秒。

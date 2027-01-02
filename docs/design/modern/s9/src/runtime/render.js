@@ -71,6 +71,25 @@ S9.syncLiveBg = () => {
   const root = document.documentElement;
   root.dataset.liveBgPref = S9.state.liveBg || 'auto';
   root.dataset.liveBg = S9.liveBgTier();
+  // 首页首屏自带传播模拟：与产品同口径，home 板收起与示意同构的层，只留星空、呼吸星点与地球地平线。
+  if (S9.state.board === 'home') root.dataset.liveBgQuiet = 'home';
+  else root.removeAttribute('data-live-bg-quiet');
+  // 静默档与首页不保留换页脉冲的触发属性，之后恢复时不会补播一次旧脉冲；浅色照常播。
+  if (root.dataset.liveBg === 'static' || root.dataset.liveBgQuiet === 'home') {
+    root.removeAttribute('data-live-bg-burst');
+  }
+};
+
+/* 切板时给动态背景一次性的信标脉冲（对齐产品换页写 html[data-live-bg-burst]）：
+   摘属性 → 强制回流 → 挂属性，动画重播一遍后自然停在透明态；静默 / 首页不写，浅色照常播。 */
+S9.burstLiveBg = () => {
+  const root = document.documentElement;
+  if (root.dataset.liveBg === 'static' || S9.state.board === 'home') return;
+  const layer = document.querySelector('.s9-live-bg');
+  if (!layer) return;
+  root.removeAttribute('data-live-bg-burst');
+  void layer.getBoundingClientRect();
+  root.setAttribute('data-live-bg-burst', '');
 };
 
 S9.syncChrome = () => {
@@ -427,11 +446,14 @@ S9.render = () => {
 
 S9.setBoard = (id) => {
   if (!S9.pages.some(p => p.id === id)) return;
+  const previous = S9.state.board;
   if (id !== 'pg_daily_challenge') S9.stopDailyTimer();
   S9.state.board = id;
   S9.render();
   // 键盘换板不走 click 委托，屏内 Dialog 的 inert / aria-hidden 在这里同步
   S9.syncPortalA11y();
+  // 首屏（同一块 / 尚未有上一块）不播，只在真正切板时给背景一次脉冲。
+  if (previous && previous !== id) S9.burstLiveBg();
 };
 
 S9.printAll = () => {

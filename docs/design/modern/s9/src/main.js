@@ -682,7 +682,7 @@ if (S9.embed) {
     if (d.theme === 'light' || d.theme === 'dark') S9.state.theme = d.theme;
     if (d.scheme && S9.SCHEMES.some(([id]) => id === d.scheme)) S9.state.scheme = d.scheme;
     if (d.liveBg === 'auto' || d.liveBg === 'full' || d.liveBg === 'off') S9.state.liveBg = d.liveBg;
-    if (rerender) S9.render(); else S9.syncChrome();
+    if (rerender) { S9.render(); S9.burstLiveBg(); } else S9.syncChrome();
   });
 }
 // 顶栏控件与其他界面控件同源：静态 HTML 只留容器，控件由 F.barTools() 渲染
