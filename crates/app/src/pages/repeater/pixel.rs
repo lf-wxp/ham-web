@@ -1,16 +1,14 @@
-//! 中继台与数字网关速查。
+//! 像素风 `/repeater`：保留旧版知识页结构（概念网格 + 数字中继表 + 查询卡 + 互联网网关）。
 
 use ham_web_core::repeater::{DIGITAL_GATEWAYS, INTERNET_GATEWAYS, REPEATER_CONCEPTS};
 use leptos::prelude::*;
 
-use super::repeater_lookup::RepeaterLookup;
+use super::pixel_lookup::RepeaterLookup;
 use crate::components::common::{ConceptsSection, KnowledgePage, TableSection};
 use crate::i18n::t;
-use crate::util::set_title;
 
 #[component]
-pub fn RepeaterPage() -> impl IntoView {
-  set_title("shell.repeaters-gateways");
+pub(super) fn PixelRepeaterPage() -> impl IntoView {
   view! {
     <KnowledgePage title=move || t("shell.repeaters-gateways") subtitle=move || t("radio.repeater-principles-digital-repeaters")>
       <ConceptsSection title="中继台概念" items=REPEATER_CONCEPTS />

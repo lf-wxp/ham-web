@@ -150,8 +150,6 @@ mod regulations;
 mod remote;
 mod repeater;
 mod repeater_build;
-mod repeater_horizon;
-mod repeater_lookup;
 mod report;
 mod rfi;
 mod rig_reviews;

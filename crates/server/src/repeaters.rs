@@ -14,14 +14,15 @@ use serde::{Deserialize, Serialize};
 use crate::cache::Inflight;
 use crate::util::urlencode_query;
 
-/// 缓存时长。
-const CACHE_TTL: Duration = Duration::from_secs(7 * 24 * 3600);
+/// 缓存时长（天数与页面说明共用 `ham_web_core::repeater` 的常量）。
+const CACHE_TTL: Duration =
+  Duration::from_secs(ham_web_core::repeater::QUERY_CACHE_DAYS * 24 * 3600);
 /// 上游响应体上限。
 const MAX_BODY: u64 = 16 << 20;
 /// 缓存条目上限。
 const MAX_ENTRIES: usize = 100;
-/// 单次最多返回的中继台数。
-const MAX_RESULTS: usize = 500;
+/// 单次最多返回的中继台数（与页面说明共用同一常量）。
+const MAX_RESULTS: usize = ham_web_core::repeater::QUERY_MAX_RESULTS;
 /// RepeaterBook 要求标识调用方的 User-Agent。
 const USER_AGENT: &str = "ham-exam-web (https://ham.onlyxp.me)";
 

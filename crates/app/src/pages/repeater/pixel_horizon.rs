@@ -1,40 +1,19 @@
-//! 中继台的无线电地平线面板：在地图上画中继台所在点和一圈地平线。
+//! 像素风的无线电地平线面板：在地图上画中继台所在点和一圈地平线。
 //!
-//! 半径与取点全在核心 `ham_web_core::repeater_horizon`（有单测）；天线高度数据源里没有，
-//! 由用户填，**默认留空、不编数**。
+//! 半径与取点在核心 `ham_web_core::repeater_horizon`（有单测），模型与投影在共享
+//! `horizon.rs`；天线高度数据源里没有，由用户填，**默认留空、不编数**。
 
 use ham_web_core::repeater_horizon::{self, Horizon, HorizonError};
 use leptos::prelude::*;
 
+use super::horizon::{HorizonTarget, ring_points};
 use crate::i18n::{t, tf};
 use crate::pages::map::{MapView, project};
 use crate::ui::{Button, Field, Input, Size, Variant, card_title_class};
 use crate::util::unique_id;
 
-/// 被选中的中继台：只带画图要用的几项。
-#[derive(Clone, PartialEq)]
-pub struct HorizonTarget {
-  pub callsign: String,
-  pub frequency_mhz: String,
-  pub lat: f64,
-  pub lon: f64,
-}
-
-/// 折线点串：不取整。`project` 的单位是半度，取到 0.1 就是 5 km 的误差，
-/// 而这里画的圆半径只有几十公里。
-fn ring_points(ring: &[(f64, f64)]) -> String {
-  ring
-    .iter()
-    .map(|&(lat, lon)| {
-      let (x, y) = project(lon, lat);
-      format!("{x},{y}")
-    })
-    .collect::<Vec<_>>()
-    .join(" ")
-}
-
 #[component]
-pub fn RepeaterHorizon(selected: RwSignal<Option<HorizonTarget>>) -> impl IntoView {
+pub(super) fn RepeaterHorizon(selected: RwSignal<Option<HorizonTarget>>) -> impl IntoView {
   // 高度放在条件之外：换一台中继、关掉再选，用户填过的高度还在。
   let height = RwSignal::new(String::new());
   let height_id = unique_id("repeater-horizon-height");

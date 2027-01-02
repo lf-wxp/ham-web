@@ -1,14 +1,15 @@
-//! 中继台数据库查询：按国家拉取 RepeaterBook 中继台，支持本地按呼号 / 城市筛选，
-//! 并把当前筛选结果导出成 CHIRP 通用 CSV 用来给手台写频。
+//! 像素风的中继台数据库查询卡：按国家拉取 RepeaterBook 中继台，支持本地按呼号 / 城市
+//! 筛选，并把当前筛选结果导出成 CHIRP 通用 CSV 用来给手台写频。
+//!
+//! 状态与动作在共享 `lookup.rs`；这里只保留旧版像素风视图（类名、表格与测试契约不变）。
 
-use ham_web_core::chirp_csv::{self, ExportOptions, RepeaterRow, SkipCounts};
 use ham_web_core::repeater_horizon::has_coordinates;
 use leptos::prelude::*;
-use leptos::task::spawn_local;
 
-use super::repeater_horizon::{HorizonTarget, RepeaterHorizon};
+use super::horizon::HorizonTarget;
+use super::lookup::RepeaterLookupState;
+use super::pixel_horizon::RepeaterHorizon;
 use crate::components::common::EmptyState;
-use crate::data;
 use crate::i18n::{t, tf, tp};
 use crate::ui::{
   Button, Checkbox, Input, Label, Size, Table, TableBody, TableCell, TableHead, TableHeader,
@@ -16,147 +17,26 @@ use crate::ui::{
 };
 use crate::util::unique_id;
 
-/// 一条中继台。
-#[derive(serde::Deserialize, Clone)]
-struct Repeater {
-  callsign: String,
-  frequency_mhz: String,
-  offset_mhz: String,
-  pl: String,
-  city: String,
-  r#use: String,
-  status: String,
-  /// 数据源缺失时服务端补 0；旧的响应 / 测试桩里没有这两个字段，同样按 0 处理。
-  #[serde(default)]
-  lat: f64,
-  #[serde(default)]
-  lon: f64,
-}
-
-/// `/api/repeaters` 返回。
-#[derive(serde::Deserialize, Clone)]
-struct RepeaterPayload {
-  country: String,
-  results: Vec<Repeater>,
-}
-
-/// 一次导出的结果摘要：导出几条、各原因跳过几条。
-#[derive(Clone, Copy)]
-struct ExportSummary {
-  exported: usize,
-  skipped: SkipCounts,
-}
-
-/// 文件名里只留 ASCII 字母数字，其余折成 `-`。
-fn file_slug(country: &str) -> String {
-  let slug: String = country
-    .trim()
-    .chars()
-    .map(|c| {
-      if c.is_ascii_alphanumeric() {
-        c.to_ascii_lowercase()
-      } else {
-        '-'
-      }
-    })
-    .collect();
-  let slug = slug.trim_matches('-');
-  if slug.is_empty() {
-    "repeaters".to_owned()
-  } else {
-    slug.to_owned()
-  }
-}
-
 #[component]
-pub fn RepeaterLookup() -> impl IntoView {
-  let country = RwSignal::new("China".to_owned());
-  let filter = RwSignal::new(String::new());
-  let payload = RwSignal::new(None::<RepeaterPayload>);
-  let loading = RwSignal::new(false);
-  let failed = RwSignal::new(false);
-  let only_bands = RwSignal::new(true);
-  let skip_off_air = RwSignal::new(true);
-  let summary = RwSignal::new(None::<ExportSummary>);
-  // 选中画地平线的那一台。换国家 / 重新查询时清掉：旧结果里的那台已经不在表里了。
-  let horizon_target = RwSignal::new(None::<HorizonTarget>);
+pub(super) fn RepeaterLookup() -> impl IntoView {
+  let state = RepeaterLookupState::new();
+  let RepeaterLookupState {
+    country,
+    filter,
+    payload,
+    loading,
+    failed,
+    only_bands,
+    skip_off_air,
+    summary,
+    horizon_target,
+  } = state;
 
   let bands_id = unique_id("chirp-only-bands");
   let off_air_id = unique_id("chirp-skip-off-air");
 
-  let run = move || {
-    let c = country.get().trim().to_owned();
-    if c.is_empty() {
-      crate::ui::push_error(t("common.enter-a-country-region"));
-      return;
-    }
-    loading.set(true);
-    failed.set(false);
-    summary.set(None);
-    horizon_target.set(None);
-    let url = format!(
-      "/api/repeaters?country={}",
-      js_sys::encode_uri_component(&c)
-    );
-    spawn_local(async move {
-      match data::fetch_external_json::<RepeaterPayload>(&url).await {
-        Ok(p) => payload.set(Some(p)),
-        Err(_) => failed.set(true),
-      }
-      loading.set(false);
-    });
-  };
-
   // 本地筛选后的结果。
-  let filtered = move || {
-    let q = filter.get().trim().to_ascii_uppercase();
-    payload.get().map(|p| {
-      let list: Vec<Repeater> = p
-        .results
-        .into_iter()
-        .filter(|r| {
-          q.is_empty()
-            || r.callsign.to_ascii_uppercase().contains(&q)
-            || r.city.to_ascii_uppercase().contains(&q)
-        })
-        .collect();
-      (p.country, list)
-    })
-  };
-
-  // 导出当前筛选出的中继台；一条都导不出来时不下载空文件，只给出原因。
-  let export = move || {
-    let Some((c, list)) = filtered() else { return };
-    let rows: Vec<RepeaterRow<'_>> = list
-      .iter()
-      .map(|r| RepeaterRow {
-        callsign: &r.callsign,
-        frequency_mhz: &r.frequency_mhz,
-        offset_mhz: &r.offset_mhz,
-        pl: &r.pl,
-        city: &r.city,
-        status: &r.status,
-      })
-      .collect();
-    let result = chirp_csv::export(
-      &rows,
-      ExportOptions {
-        only_amateur_bands: only_bands.get(),
-        skip_off_air: skip_off_air.get(),
-      },
-    );
-    if result.exported > 0 {
-      crate::util::download_text(
-        &format!("chirp-{}.csv", file_slug(&c)),
-        &result.csv,
-        "text/csv;charset=utf-8",
-      );
-    }
-    summary.set(Some(ExportSummary {
-      exported: result.exported,
-      skipped: result.skipped,
-    }));
-  };
+  let filtered = move || state.filtered();
 
   view! {
     <section class=crate::kit::card_class()>
@@ -175,7 +55,7 @@ pub fn RepeaterLookup() -> impl IntoView {
         <Button
           variant=Variant::Default
           size=Size::Default
-          on_click=Callback::new(move |_| run())
+          on_click=Callback::new(move |_| state.run())
         >
           {move || if loading.get() { t("log.looking-up") } else { t("log.look-up") }}
         </Button>
@@ -213,7 +93,7 @@ pub fn RepeaterLookup() -> impl IntoView {
             <Button
               variant=Variant::Outline
               size=Size::Sm
-              on_click=Callback::new(move |_| export())
+              on_click=Callback::new(move |_| state.export())
             >
               {move || t("radio.chirp-export")}
             </Button>

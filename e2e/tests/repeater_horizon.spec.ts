@@ -38,7 +38,13 @@ async function lookup(page: Page) {
   await page.goto("/repeater");
   // 限定在内容区：顶栏的全局搜索按钮在西语下同名（Buscar）。
   await page.locator("#route-content").getByRole("button", { name: /^(查询|Look up|Buscar)$/ }).click();
-  await expect(page.getByRole("cell", { name: "BR1BJ", exact: true })).toBeVisible();
+  // 像素风是表格（单元格），现代风桌面是表格行标题、窄屏是条目卡片：三处都认。
+  await expect(
+    page
+      .getByRole("cell", { name: "BR1BJ", exact: true })
+      .or(page.getByRole("rowheader", { name: "BR1BJ", exact: true }))
+      .or(page.getByText("BR1BJ", { exact: true })),
+  ).toBeVisible();
 }
 
 const panel = (page: Page) => page.getByTestId("repeater-horizon");
